@@ -43,9 +43,9 @@ describe('usePressHold', () => {
     options: Partial<Parameters<typeof usePressHold>[0]> = {}
   ) => {
     /**
-     * The gesture on an element that holds a button of its own, as `TaskCard` does.
+     * The gesture on an element that holds a button of its own, like a card in a list.
      *
-     * `data-holding` is how a case reads `isHolding`, since that is all the card
+     * `data-holding` is how a case reads `isHolding`, since that is all a card
      * itself does with it -- style off it.
      */
     const PressHoldHarness = (opts: Parameters<typeof usePressHold>[0]) => {
@@ -66,16 +66,16 @@ describe('usePressHold', () => {
     )
     const target = container.firstElementChild as HTMLElement
 
-    const isHolding = () => target.dataset.holding === 'true'
+    const getIsHolding = () => target.dataset.holding === 'true'
 
     return {
       unmount,
       target,
-      isHolding,
+      getIsHolding,
     }
   }
 
-  const touchAt = (point: ClientPoint) => ({ touches: [point] })
+  const buildTouchAt = (point: ClientPoint) => ({ touches: [point] })
 
   /** Lets time pass, with whatever a fired timer rendered flushed. */
   const advanceBy = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
@@ -85,34 +85,34 @@ describe('usePressHold', () => {
   })
 
   it('fires once a press has been held for the duration', () => {
-    const { target, isHolding } = renderPressHold()
+    const { target, getIsHolding } = renderPressHold()
 
     fireEvent.mouseDown(target, ORIGIN)
-    expect(isHolding()).toBe(true)
+    expect(getIsHolding()).toBe(true)
     expect(onHold, 'nothing fires on the press alone').not.toHaveBeenCalled()
 
     advanceBy(PAST_THE_HOLD_MS)
 
     expect(onHold).toHaveBeenCalledOnce()
     // The gesture is spent, so the held styling comes off rather than staying under whatever the hold opened.
-    expect(isHolding()).toBe(false)
+    expect(getIsHolding()).toBe(false)
   })
 
   it('holds a touch that stays put, wandering within the threshold', () => {
-    const { target, isHolding } = renderPressHold()
+    const { target, getIsHolding } = renderPressHold()
 
-    fireEvent.touchStart(target, touchAt(ORIGIN))
+    fireEvent.touchStart(target, buildTouchAt(ORIGIN))
     fireEvent.touchMove(
       target,
-      touchAt({ ...ORIGIN, clientY: ORIGIN.clientY + WITHIN_THRESHOLD_PX })
+      buildTouchAt({ ...ORIGIN, clientY: ORIGIN.clientY + WITHIN_THRESHOLD_PX })
     )
-    expect(isHolding()).toBe(true)
+    expect(getIsHolding()).toBe(true)
 
     advanceBy(PAST_THE_HOLD_MS)
 
     expect(onHold).toHaveBeenCalledOnce()
     // The gesture is spent, so the held styling comes off rather than staying under whatever the hold opened.
-    expect(isHolding()).toBe(false)
+    expect(getIsHolding()).toBe(false)
   })
 
   it('cancels a press that moves in any direction past the threshold', () => {
@@ -120,40 +120,42 @@ describe('usePressHold', () => {
       scroll: SCROLLED,
       swipe: SWIPED,
     })) {
-      const { target, isHolding } = renderPressHold()
+      const { target, getIsHolding } = renderPressHold()
 
-      fireEvent.touchStart(target, touchAt(ORIGIN))
-      expect(isHolding()).toBe(true)
-      fireEvent.touchMove(target, touchAt(pointPastThreshold))
-      expect(isHolding()).toBe(false)
+      fireEvent.touchStart(target, buildTouchAt(ORIGIN))
+      expect(getIsHolding(), direction).toBe(true)
+      fireEvent.touchMove(target, buildTouchAt(pointPastThreshold))
+      expect(getIsHolding(), direction).toBe(false)
 
       advanceBy(PAST_THE_HOLD_MS)
 
-      expect(isHolding()).toBe(false)
+      expect(getIsHolding(), direction).toBe(false)
       expect(onHold, direction).not.toHaveBeenCalled()
     }
   })
 
   it('holds through movement along an axis it was given no threshold for', () => {
     for (const [bounded, { moveThreshold, ...moves }] of objectEntries({
-      // A vertically scrolling list, which is what `TaskCard` sits in: a swipe
-      // across a card is still a press on that card.
+      // A vertically scrolling list: a swipe across an item is still a press
+      // on that item.
       y: { moveThreshold: { y: 10 }, holds: SWIPED, cancels: SCROLLED },
+      // A horizontally scrolling row: a scroll down past an item is still a
+      // press on it.
       x: { moveThreshold: { x: 10 }, holds: SCROLLED, cancels: SWIPED },
     } as const)) {
       for (const [outcome, point] of objectEntries(moves)) {
         // A spy per press, since `clearMocks` only reaches between cases.
         const pressOnHold = vi.fn()
-        const { target, isHolding } = renderPressHold({
+        const { target, getIsHolding } = renderPressHold({
           moveThreshold,
           onHold: pressOnHold,
         })
 
         const shouldHold = outcome === 'holds'
 
-        fireEvent.touchStart(target, touchAt(ORIGIN))
-        fireEvent.touchMove(target, touchAt(point))
-        expect(isHolding()).toBe(shouldHold)
+        fireEvent.touchStart(target, buildTouchAt(ORIGIN))
+        fireEvent.touchMove(target, buildTouchAt(point))
+        expect(getIsHolding(), `${bounded}: ${outcome}`).toBe(shouldHold)
 
         advanceBy(PAST_THE_HOLD_MS)
 
@@ -161,7 +163,7 @@ describe('usePressHold', () => {
           pressOnHold,
           `only ${bounded} bounded, movement that ${outcome}`
         ).toHaveBeenCalledTimes(shouldHold ? 1 : 0)
-        expect(isHolding()).toBe(false)
+        expect(getIsHolding(), `${bounded}: ${outcome}`).toBe(false)
       }
     }
   })
@@ -177,23 +179,24 @@ describe('usePressHold', () => {
       // 9 on each axis is 12.7 from the origin, so the distance is spent while
       // neither axis is.
       distance: 10,
+      // Each axis on its own, so 9 on each stays inside the box.
       box: { x: 10, y: 10 },
     } as const)) {
       const formOnHold = vi.fn()
-      const { target, isHolding } = renderPressHold({
+      const { target, getIsHolding } = renderPressHold({
         moveThreshold,
         onHold: formOnHold,
       })
       const shouldHold = form === 'box'
 
-      fireEvent.touchStart(target, touchAt(ORIGIN))
-      fireEvent.touchMove(target, touchAt(DRAGGED_DIAGONALLY))
-      expect(isHolding()).toBe(Boolean(shouldHold))
+      fireEvent.touchStart(target, buildTouchAt(ORIGIN))
+      fireEvent.touchMove(target, buildTouchAt(DRAGGED_DIAGONALLY))
+      expect(getIsHolding(), form).toBe(shouldHold)
 
       advanceBy(PAST_THE_HOLD_MS)
 
       expect(formOnHold, form).toHaveBeenCalledTimes(shouldHold ? 1 : 0)
-      expect(isHolding()).toBe(false)
+      expect(getIsHolding(), form).toBe(false)
     }
   })
 
@@ -207,23 +210,23 @@ describe('usePressHold', () => {
       // The OS took the touch over -- an incoming call, or a back-swipe.
       touchCancel: (target: HTMLElement) => fireEvent.touchCancel(target),
     } as const)) {
-      const { target, isHolding } = renderPressHold()
+      const { target, getIsHolding } = renderPressHold()
 
       fireEvent.mouseDown(target, ORIGIN)
       advanceBy(MID_PRESS_MS)
       endPress(target)
 
-      expect(isHolding(), ending).toBe(false)
+      expect(getIsHolding(), ending).toBe(false)
 
       advanceBy(PAST_THE_HOLD_MS)
 
-      expect(isHolding()).toBe(false)
+      expect(getIsHolding(), ending).toBe(false)
       expect(onHold, ending).not.toHaveBeenCalled()
     }
   })
 
   it('reads a move with nothing down as nothing, once the press is over', () => {
-    const { target, isHolding } = renderPressHold()
+    const { target, getIsHolding } = renderPressHold()
 
     fireEvent.mouseDown(target, ORIGIN)
     fireEvent.mouseUp(target, ORIGIN)
@@ -231,20 +234,20 @@ describe('usePressHold', () => {
     // that passes over a card.
     fireEvent.mouseMove(target, SWIPED)
 
-    expect(isHolding()).toBe(false)
+    expect(getIsHolding()).toBe(false)
     expect(onHold).not.toHaveBeenCalled()
   })
 
   it('ignores a press that landed on a control of its own', () => {
-    const { isHolding } = renderPressHold({ ignoreSelector: 'button' })
+    const { getIsHolding } = renderPressHold({ ignoreSelector: 'button' })
 
     fireEvent.mouseDown(screen.getByText('nested'), ORIGIN)
 
-    expect(isHolding(), 'the element never looks held').toBe(false)
+    expect(getIsHolding(), 'the element never looks held').toBe(false)
 
     advanceBy(PAST_THE_HOLD_MS)
 
-    expect(isHolding()).toBe(false)
+    expect(getIsHolding()).toBe(false)
     expect(onHold).not.toHaveBeenCalled()
   })
 

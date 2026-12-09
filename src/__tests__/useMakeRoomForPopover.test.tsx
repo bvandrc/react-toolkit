@@ -45,13 +45,15 @@ const createLayout = ({
     function (this: Element) {
       const scrolled = scrollParent.scrollTop
       if (this === target) {
-        return { top: TARGET_TOP - scrolled, bottom: 0 } as DOMRect
+        return DOMRect.fromRect({ y: TARGET_TOP - scrolled })
       }
       if (this === trigger) {
-        const top = TRIGGER_TOP - scrolled
-        return { top, bottom: top + TRIGGER_HEIGHT } as DOMRect
+        return DOMRect.fromRect({
+          y: TRIGGER_TOP - scrolled,
+          height: TRIGGER_HEIGHT,
+        })
       }
-      return { top: 0, bottom: 0 } as DOMRect
+      return DOMRect.fromRect({})
     }
   )
   return { scrollParent, target, trigger, popover }

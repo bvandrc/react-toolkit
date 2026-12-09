@@ -2,10 +2,10 @@ import { act, renderHook } from '@testing-library/react'
 
 import { createLazyLoad } from '../lazy-load'
 
-// What the load resolves to, standing in for a module.
+/** What the load resolves to, standing in for a module. */
 const VALUE = { name: 'charts' }
 
-// What a failed load rejects with.
+/** What a failed load rejects with. */
 const ERROR = new Error('offline')
 
 /** Mocks a load that resolves to `VALUE`. */
@@ -18,7 +18,7 @@ const renderLazyLoad = (
 ) => renderHook(() => useLazyLoad(enabled))
 
 /** Prefetches through each of `hooks`, then lets the loads settle. */
-const prefetch = async (
+const prefetchAll = async (
   ...hooks: ReturnType<typeof renderLazyLoad>['result'][]
 ) => {
   await act(() => {
@@ -35,7 +35,7 @@ describe('createLazyLoad', () => {
     expect(load).not.toHaveBeenCalled()
     expect(result.current.value).toBeUndefined()
 
-    await prefetch(result)
+    await prefetchAll(result)
     expect(result.current).toMatchObject({ value: VALUE, isFailed: false })
   })
 
@@ -45,11 +45,11 @@ describe('createLazyLoad', () => {
     const first = renderLazyLoad(useLazyLoad).result
     const second = renderLazyLoad(useLazyLoad).result
 
-    await prefetch(first, second)
-    expect(first.current.value).toBe(VALUE)
-    expect(second.current.value).toBe(VALUE)
+    await prefetchAll(first, second)
     const later = renderLazyLoad(useLazyLoad).result
-    expect(later.current.value).toBe(VALUE)
+    for (const [label, hook] of Object.entries({ first, second, later })) {
+      expect(hook.current.value, label).toBe(VALUE)
+    }
     expect(load).toHaveBeenCalledOnce()
   })
 
@@ -58,7 +58,7 @@ describe('createLazyLoad', () => {
     const first = renderLazyLoad(useLazyLoad).result
     const second = renderLazyLoad(useLazyLoad).result
 
-    await prefetch(first)
+    await prefetchAll(first)
     expect(second.current.value).toBe(VALUE)
   })
 
@@ -66,7 +66,7 @@ describe('createLazyLoad', () => {
     const load = mockLoad()
     const { result } = renderLazyLoad(createLazyLoad(load), false)
 
-    await prefetch(result)
+    await prefetchAll(result)
     expect(load).not.toHaveBeenCalled()
     expect(result.current.value).toBeUndefined()
   })
@@ -80,7 +80,7 @@ describe('createLazyLoad', () => {
     const first = renderLazyLoad(useLazyLoad).result
     const second = renderLazyLoad(useLazyLoad).result
 
-    await prefetch(first)
+    await prefetchAll(first)
     for (const hook of [first, second]) {
       expect(hook.current).toMatchObject({
         value: undefined,
@@ -102,7 +102,7 @@ describe('createLazyLoad', () => {
     })
     const { result } = renderLazyLoad(useLazyLoad)
 
-    await prefetch(result)
+    await prefetchAll(result)
     expect(result.current).toMatchObject({ isFailed: true, error: ERROR })
   })
 

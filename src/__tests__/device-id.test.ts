@@ -23,15 +23,21 @@ describe('createDeviceId', () => {
     })
 
     it('mints over a stored value it cannot read', async () => {
-      // Unparseable, an empty id, and JSON that isn't a string.
-      for (const STORED of ['not json', '""', '42']) {
-        localStorage.setItem(STORAGE_KEY, STORED)
+      for (const stored of [
+        // Unparseable.
+        'not json',
+        // An empty id.
+        '""',
+        // JSON that isn't a string.
+        '42',
+      ]) {
+        localStorage.setItem(STORAGE_KEY, stored)
 
         const deviceId = await createDeviceIdStore().getDeviceId()
 
         // A non-empty string, which none of the stored values parse to.
-        expect(deviceId, STORED).toMatch(/\S/)
-        expect(getStoredId(), STORED).toBe(deviceId)
+        expect(deviceId, stored).toMatch(/\S/)
+        expect(getStoredId(), stored).toBe(deviceId)
       }
     })
 

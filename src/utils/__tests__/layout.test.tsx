@@ -116,7 +116,7 @@ describe('getVisibleBounds', () => {
     vi.stubGlobal('innerHeight', 600)
     setPageScrollPadding({ scrollPaddingTop: '48px' })
 
-    expect(getVisibleBounds(document.scrollingElement as HTMLElement)).toEqual({
+    expect(getVisibleBounds(document.documentElement)).toEqual({
       top: 48,
       bottom: 600,
     })
@@ -138,10 +138,10 @@ describe('getVisibleBounds', () => {
       top: 200,
       bottom: 320,
     })
-    expect(
-      getVisibleBounds(document.scrollingElement as HTMLElement),
-      'window'
-    ).toEqual({ top: 0, bottom: 320 })
+    expect(getVisibleBounds(document.documentElement), 'window').toEqual({
+      top: 0,
+      bottom: 320,
+    })
   })
 
   it('leaves a scroll container that ends above the keyboard as it is', () => {
@@ -294,7 +294,7 @@ describe('getTargetScrollTop', () => {
     vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(
       DOMRect.fromRect({ y: 10, height: 20 })
     )
-    const page = document.scrollingElement as HTMLElement
+    const page = document.documentElement
     vi.spyOn(page, 'scrollTop', 'get').mockReturnValue(300)
 
     for (const block of ['start', 'center', 'nearest'] as const) {
@@ -307,10 +307,9 @@ describe('getRoomAround', () => {
   /** An element from 100px to 140px down the layout viewport. */
   const createEl = () => {
     const el = document.createElement('div')
-    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
-      top: 100,
-      bottom: 140,
-    } as DOMRect)
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ y: 100, height: 40 })
+    )
     return el
   }
 

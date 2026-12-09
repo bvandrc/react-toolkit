@@ -11,7 +11,7 @@ import { useZoomPanGestures, type ZoomPanGestures } from '../useZoomPanGestures'
 
 const T_IDS = { TARGET: 'target' } as const
 
-// One pixel across the target covers ten of the value, from 0 at its left.
+/** One pixel across the target covers ten of the value, from 0 at its left. */
 const VALUE_PER_PX = 10
 
 /** A target the hook zooms and pans, whose value at a point is ten per pixel across. */

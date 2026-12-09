@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 
 import { installTabApis } from '@/test-support'
-import { useActiveTab } from '../useActiveTab'
+import { type ActiveTabStatus, useActiveTab } from '../useActiveTab'
 
 /** Each case's own, since Node's locks outlive the case that took them. */
 let lockName = ''
@@ -85,8 +85,9 @@ describe('useActiveTab', () => {
       await settle()
 
       expect(getStatus(third)).toBe('active')
-      expect(getStatus(second)).toBe('elsewhere')
-      expect(getStatus(first)).toBe('elsewhere')
+      for (const [label, tab] of Object.entries({ first, second })) {
+        expect(getStatus(tab), label).toBe('elsewhere')
+      }
     })
 
     it('hands the app to the next tab when the active one closes', async () => {
@@ -151,7 +152,7 @@ describe('useActiveTab', () => {
 
     describe('with `enabled` false', () => {
       /** Every status a toggleable tab has rendered, in order. */
-      const renderedStatuses: string[] = []
+      const renderedStatuses: ActiveTabStatus[] = []
 
       /** A tab whose `enabled` the case can change, logging each status it renders. */
       const renderToggleableTab = (enabled: boolean) => {
@@ -238,7 +239,8 @@ describe('useActiveTab', () => {
     const first = renderTab()
     const second = renderTab()
 
-    expect(getStatus(first)).toBe('active')
-    expect(getStatus(second)).toBe('active')
+    for (const [label, tab] of Object.entries({ first, second })) {
+      expect(getStatus(tab), label).toBe('active')
+    }
   })
 })
