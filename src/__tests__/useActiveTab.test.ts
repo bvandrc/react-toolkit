@@ -85,9 +85,8 @@ describe('useActiveTab', () => {
       await settle()
 
       expect(getStatus(third)).toBe('active')
-      for (const [label, tab] of Object.entries({ first, second })) {
-        expect(getStatus(tab), label).toBe('elsewhere')
-      }
+      expect(getStatus(second)).toBe('elsewhere')
+      expect(getStatus(first)).toBe('elsewhere')
     })
 
     it('hands the app to the next tab when the active one closes', async () => {
@@ -239,8 +238,7 @@ describe('useActiveTab', () => {
     const first = renderTab()
     const second = renderTab()
 
-    for (const [label, tab] of Object.entries({ first, second })) {
-      expect(getStatus(tab), label).toBe('active')
-    }
+    expect(getStatus(first)).toBe('active')
+    expect(getStatus(second)).toBe('active')
   })
 })
