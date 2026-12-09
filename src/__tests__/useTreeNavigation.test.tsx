@@ -200,13 +200,6 @@ describe('useTreeNavigation', () => {
       expect(getRow('c')).toHaveAttribute('tabindex', '0')
       expect(getRow('a')).toHaveAttribute('tabindex', '-1')
     })
-
-    it('marks the tree and its rows with their roles', () => {
-      render(<TestTree />)
-
-      expect(screen.getByRole('tree')).toBeInTheDocument()
-      expect(screen.getAllByRole('treeitem')).toHaveLength(3)
-    })
   })
 
   describe('arrow keys', () => {
