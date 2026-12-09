@@ -24,12 +24,9 @@ describe('createDeviceId', () => {
 
     it('mints over a stored value it cannot read', async () => {
       for (const stored of [
-        // Unparseable.
-        'not json',
-        // An empty id.
-        '""',
-        // JSON that isn't a string.
-        '42',
+        'not json', // Unparseable.
+        '""', // An empty id.
+        '42', // JSON that isn't a string.
       ]) {
         localStorage.setItem(STORAGE_KEY, stored)
 

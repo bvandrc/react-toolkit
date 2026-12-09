@@ -20,14 +20,10 @@ describe('parseUrlHash', () => {
 
   it("names nothing for no `#`, no id before its `?`, or an id that won't decode", () => {
     for (const hash of [
-      // No `#` at all.
-      '',
-      // A `#` naming nothing.
-      '#',
-      // Parameters, but no id before them.
-      '#?plan=pro',
-      // A stray `%`, which won't decode.
-      '#100%',
+      '', // No `#` at all.
+      '#', // A `#` naming nothing.
+      '#?plan=pro', // Parameters, but no id before them.
+      '#100%', // A stray `%`, which won't decode.
     ]) {
       expect(parse(hash), hash).toBeUndefined()
     }
