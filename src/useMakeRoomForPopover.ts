@@ -15,12 +15,12 @@ import { findScrollableAncestor, getRoomAround } from './utils'
 export interface MakeRoomForPopoverOptions
   extends Pick<ScrollIntoViewHookOptions, 'scrollBehavior'> {
   /** What moves to the top of its scroll area; the trigger itself by default. */
-  scrollTarget?: React.RefObject<HTMLElement | null>
+  scrollTarget?: React.RefObject<HTMLElement | null> | undefined
   /**
    * Height the popover takes beyond its content: its gap from the trigger, its borders.
    * @default 0
    */
-  extraHeightPx?: number
+  extraHeightPx?: number | undefined
 }
 
 /**

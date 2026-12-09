@@ -6,8 +6,8 @@ import { useRef } from 'react'
 import { useEventListener } from 'usehooks-ts'
 
 interface UseAppVisibilityOptions {
-  onVisible?: () => void
-  onHidden?: () => void
+  onVisible?: (() => void) | undefined
+  onHidden?: (() => void) | undefined
 }
 
 /**

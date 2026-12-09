@@ -59,12 +59,12 @@ export const useActiveTab = (
     beforeHandOver,
     enabled = true,
   }: {
-    beforeHandOver?: () => Promise<void>
+    beforeHandOver?: (() => Promise<void>) | undefined
     /**
      * When false, this tab takes no part: it gives up the lead and its place
      * in line at once, without `beforeHandOver`, and reports `elsewhere`.
      */
-    enabled?: boolean
+    enabled?: boolean | undefined
   } = {}
 ) => {
   const [status, setStatus] = useState<ActiveTabStatus>(() =>

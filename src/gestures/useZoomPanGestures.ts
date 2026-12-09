@@ -19,9 +19,9 @@ export type ZoomPanGestures = {
   /** How much of the value one pixel across the target covers */
   valuePerPx: number
   /** Called for a wheel turned, or a pinch, with the value under it and how much to scale the span by; without it, the page scrolls and zooms as usual */
-  onZoom?: (anchor: number, factor: number) => void
+  onZoom?: ((anchor: number, factor: number) => void) | undefined
   /** Called for a mouse's drag, with how far to move the span, in the value's units; and, while there's an `onZoom`, for a sideways scroll, or a pinch's fingers moved together */
-  onPan?: (delta: number) => void
+  onPan?: ((delta: number) => void) | undefined
 }
 
 /**

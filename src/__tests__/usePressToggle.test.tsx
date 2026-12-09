@@ -61,7 +61,7 @@ describe('usePressToggle', () => {
     const Toggle = ({
       toggleOptions,
     }: {
-      toggleOptions?: UsePressToggleOptions
+      toggleOptions?: UsePressToggleOptions | undefined
     }) => {
       const { isActive, setIsActive, triggerProps } =
         usePressToggle(toggleOptions)

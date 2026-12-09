@@ -19,7 +19,7 @@ const T_IDS = {
 const Field = ({
   scrollBehavior,
 }: {
-  scrollBehavior?: ScrollIntoViewBehavior
+  scrollBehavior?: ScrollIntoViewBehavior | undefined
 }) => {
   const handlers = useScrollOnFocus('nearest', { scrollBehavior })
   // `fireEvent.focus`/`blur` dispatch directly, so this needs no real

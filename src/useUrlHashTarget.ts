@@ -15,7 +15,9 @@ export type UseUrlHashTargetOptions = {
    *
    * Must jump instantly, since the target returns a frame after it.
    */
-  scrollToTarget?: (element: HTMLElement, target: UrlHashTarget) => void
+  scrollToTarget?:
+    | ((element: HTMLElement, target: UrlHashTarget) => void)
+    | undefined
 }
 
 /** The default jump: instant, to the element's top, as the browser's own would be. */

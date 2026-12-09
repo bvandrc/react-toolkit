@@ -48,19 +48,19 @@ export interface ScrollIntoViewHookOptions {
    * How a scroll gets there.
    * @default 'instant'
    */
-  scrollBehavior?: ScrollIntoViewBehavior
+  scrollBehavior?: ScrollIntoViewBehavior | undefined
 }
 
 export interface ScrollIntoViewCallOptions {
   /** How this one scroll gets there, overriding the hook's `scrollBehavior`. */
-  behavior?: ScrollIntoViewBehavior
+  behavior?: ScrollIntoViewBehavior | undefined
   /**
    * Called once the element is where `block` asks.
    *
    * Straight away for an instant scroll, or when a smooth one ends; never
    * for one cancelled first.
    */
-  onScrollEnd?: () => void
+  onScrollEnd?: (() => void) | undefined
 }
 
 /**

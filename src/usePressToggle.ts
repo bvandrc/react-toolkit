@@ -25,14 +25,14 @@ export type UsePressToggleOptions = {
    * Any other press, a key, or a screen reader's activation is left alone, as
    * if the trigger had no handlers. Defaults to every activation toggling.
    */
-  pointerTypes?: readonly PressPointerType[]
+  pointerTypes?: readonly PressPointerType[] | undefined
   /**
    * Whether a click it toggles on is cancelled, so a link or control around
    * the trigger doesn't act on it too.
    *
    * Defaults to true with `pointerTypes`, and false without.
    */
-  cancelClick?: boolean
+  cancelClick?: boolean | undefined
 }
 
 /**

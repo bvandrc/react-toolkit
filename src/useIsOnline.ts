@@ -7,7 +7,7 @@ import { useEventListener } from 'usehooks-ts'
 
 interface UseIsOnlineOptions {
   /** Called on each `online`/`offline` event, with the state it moved to. */
-  onChange?: (isOnline: boolean) => void
+  onChange?: ((isOnline: boolean) => void) | undefined
 }
 
 /**

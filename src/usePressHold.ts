@@ -35,7 +35,7 @@ interface UsePressHoldOptions {
    * Milliseconds the press must be held.
    * @default 800
    */
-  holdDuration?: number
+  holdDuration?: number | undefined
   /**
    * Pointer movement, in px, that cancels the press as a scroll or a swipe.
    *
@@ -44,14 +44,14 @@ interface UsePressHoldOptions {
    * unbounded -- `{ y: 10 }` for an element that only scrolls up and down.
    * @default 10
    */
-  moveThreshold?: MoveThreshold
+  moveThreshold?: MoveThreshold | undefined
   /**
    * Selector for descendants whose own presses never start a hold.
    *
    * A press that lands on one of these, or inside one, belongs to that control
    * (e.g. `'button'` for a card that holds buttons of its own).
    */
-  ignoreSelector?: string
+  ignoreSelector?: string | undefined
 }
 
 type PressHoldHandlers = Required<

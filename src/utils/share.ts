@@ -41,8 +41,8 @@ export const buildMailtoHref = ({
   ...fields
 }: {
   to: string
-  subject?: string
-  body?: string
+  subject?: string | undefined
+  body?: string | undefined
 }) => {
   const params = new URLSearchParams(
     Object.entries(fields).filter(
