@@ -83,6 +83,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `isActivationKey` | Whether a key is Enter or Space. |
 | `nativeActivationKeys` | The keys the browser already clicks an element on, such as Enter for a link and Space for a checkbox. |
 | `isTextEntry` | Whether an element takes typed text. |
+| `isNode` | Whether an event's target is a DOM node, including one from another window or iframe, where `instanceof Node` is false. |
 | `isComposing` | Whether a keydown belongs to an IME composition, including Safari's misreported case. |
 | `isPrimaryPress` | Whether a pointer event is the first finger down or a left click. |
 | `clientPointOf` | A mouse or touch event's pointer position in the viewport. |

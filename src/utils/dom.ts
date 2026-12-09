@@ -1,6 +1,5 @@
 /**
- * @fileoverview DOM helpers for the package's own code, which more than one
- * module needs; not exported from the package.
+ * @fileoverview DOM helpers that work across windows.
  */
 
 /** Whether `target` is a DOM node, from this window or another, like an iframe's or a popup's. */
