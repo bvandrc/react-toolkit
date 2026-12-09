@@ -46,8 +46,11 @@ describe('createLazyLoad', () => {
     const second = renderLazyLoad(useLazyLoad).result
 
     await prefetchAll(first, second)
-    const later = renderLazyLoad(useLazyLoad).result
-    for (const [label, hook] of Object.entries({ first, second, later })) {
+    for (const [label, hook] of Object.entries({
+      first,
+      second,
+      later: renderLazyLoad(useLazyLoad).result,
+    })) {
       expect(hook.current.value, label).toBe(VALUE)
     }
     expect(load).toHaveBeenCalledOnce()
