@@ -6,7 +6,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useUnmount } from 'usehooks-ts'
 
-import { onFocusScrollEnd } from './utils'
+import { isNode, onFocusScrollEnd } from './utils'
 
 /**
  * Whether something an element opens, like a tooltip, is open, which focus
@@ -43,7 +43,7 @@ import { onFocusScrollEnd } from './utils'
  * the tooltip it opens.
  */
 const isOwnFocusEvent = (event: React.FocusEvent<HTMLElement>) =>
-  event.target instanceof Node && event.currentTarget.contains(event.target)
+  isNode(event.target) && event.currentTarget.contains(event.target)
 
 export const useFocusVisibleOpen = () => {
   const [open, setOpenState] = useState(false)

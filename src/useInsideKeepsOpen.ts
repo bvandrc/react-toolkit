@@ -6,9 +6,7 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 
-// Not `instanceof Node`, which is false for a node from another window.
-const isNode = (target: EventTarget | null): target is Node =>
-  !!target && 'nodeType' in target
+import { isNode } from './utils'
 
 /** What Radix passes `onInteractOutside`, `onPointerDownOutside`, and `onFocusOutside`. */
 export interface OutsideInteractionEvent {
