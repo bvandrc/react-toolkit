@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Window } from 'happy-dom'
 import { Popover } from 'radix-ui'
 
 import { useInsideKeepsOpen } from '../useInsideKeepsOpen'
@@ -18,7 +19,7 @@ describe('useInsideKeepsOpen', () => {
    * Renders an open Radix popover anchored to a field of one removable chip
    * and an input, with the hook keeping it open for the field.
    */
-  const renderPopover = () => {
+  const renderPopover = (container?: HTMLElement) => {
     const FieldPopover = () => {
       const [open, setOpen] = useState(true)
       const [hasChip, setHasChip] = useState(true)
@@ -51,7 +52,7 @@ describe('useInsideKeepsOpen', () => {
         </>
       )
     }
-    render(<FieldPopover />)
+    return render(<FieldPopover />, { container })
   }
 
   it('stays open for a press in the field that removes what it landed on', async () => {
@@ -61,6 +62,24 @@ describe('useInsideKeepsOpen', () => {
 
     expect(screen.queryByTestId(T_IDS.CHIP_REMOVE_BTN)).not.toBeInTheDocument()
     expect(screen.getByTestId(T_IDS.CONTENT)).toBeInTheDocument()
+  })
+
+  it('stays open for such a press in another window', async () => {
+    const otherWindow = new Window()
+    onTestFinished(() => otherWindow.happyDOM.close())
+    // happy-dom's own `Document` type, which is the same object at runtime.
+    const otherDocument = otherWindow.document as unknown as Document
+    const { getByTestId, queryByTestId, unmount } = renderPopover(
+      otherDocument.body
+    )
+    onTestFinished(unmount)
+
+    await userEvent
+      .setup({ document: otherDocument })
+      .click(getByTestId(T_IDS.CHIP_REMOVE_BTN))
+
+    expect(queryByTestId(T_IDS.CHIP_REMOVE_BTN)).not.toBeInTheDocument()
+    expect(getByTestId(T_IDS.CONTENT)).toBeInTheDocument()
   })
 
   it('stays open for focus moving into the field', () => {

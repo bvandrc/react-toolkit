@@ -6,6 +6,10 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 
+// Not `instanceof Node`, which is false for a node from another window.
+const isNode = (target: EventTarget | null): target is Node =>
+  !!target && 'nodeType' in target
+
 /** What Radix passes `onInteractOutside`, `onPointerDownOutside`, and `onFocusOutside`. */
 export interface OutsideInteractionEvent {
   detail: { originalEvent: Event }
@@ -21,7 +25,7 @@ export interface OutsideInteractionEvent {
  * by where it landed when it happened, so one on something its own click
  * removes, like a chip's remove button, still counts as inside: Radix can
  * report a popover's outside press only after that click, once what it landed
- * on is gone. The handler keeps its identity across renders.
+ * on is gone. The handler keeps its identity as long as `insideRef` does.
  *
  * @example
  * ```tsx
@@ -46,12 +50,14 @@ export const useInsideKeepsOpen = (
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       wasPressInsideRef.current =
-        e.target instanceof Node && !!insideRef.current?.contains(e.target)
+        isNode(e.target) && !!insideRef.current?.contains(e.target)
     }
+    // Radix listens on the popover's own document, so a field in another window needs the same.
+    const ownerDocument = insideRef.current?.ownerDocument ?? document
     // Capture, so a press is noted before anything it lands on can act on it.
-    document.addEventListener('pointerdown', onPointerDown, true)
+    ownerDocument.addEventListener('pointerdown', onPointerDown, true)
     return () =>
-      document.removeEventListener('pointerdown', onPointerDown, true)
+      ownerDocument.removeEventListener('pointerdown', onPointerDown, true)
   }, [insideRef])
 
   return useCallback(
@@ -62,7 +68,7 @@ export const useInsideKeepsOpen = (
       const isInside =
         originalEvent.type === 'pointerdown'
           ? wasPressInsideRef.current
-          : target instanceof Node && !!insideRef.current?.contains(target)
+          : isNode(target) && !!insideRef.current?.contains(target)
       if (isInside) event.preventDefault()
     },
     [insideRef]
