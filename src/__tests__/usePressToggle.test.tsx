@@ -25,23 +25,23 @@ describe('usePressToggle', () => {
 
   /** Each kind of trigger a case renders, carrying the handlers. */
   const TRIGGERS = {
-    button: (props: TriggerProps) => (
+    BUTTON: (props: TriggerProps) => (
       <button type="button" {...props}>
         {TEXT.TRIGGER}
       </button>
     ),
-    span: (props: TriggerProps) => (
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: stands in for a span trigger, as DisabledWithTooltip uses
+    SPAN: (props: TriggerProps) => (
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: stands in for a span trigger, like one wrapping a disabled button so its tooltip still shows
       <span tabIndex={0} {...props}>
         {TEXT.TRIGGER}
       </span>
     ),
-    spanAroundButton: (props: TriggerProps) => (
+    SPAN_AROUND_BUTTON: (props: TriggerProps) => (
       <span {...props}>
         <button type="button">{TEXT.TRIGGER}</button>
       </span>
     ),
-    textInput: (props: TriggerProps) => (
+    TEXT_INPUT: (props: TriggerProps) => (
       <input aria-label={TEXT.TRIGGER} {...props} />
     ),
   } satisfies Record<string, (props: TriggerProps) => React.ReactNode>
@@ -52,7 +52,7 @@ describe('usePressToggle', () => {
    * render it again with other options.
    */
   const renderToggle = ({
-    trigger = 'button',
+    trigger = 'BUTTON',
     options,
   }: {
     trigger?: keyof typeof TRIGGERS
@@ -206,7 +206,7 @@ describe('usePressToggle', () => {
   })
 
   it('toggles a trigger that is not a button on Enter and Space', () => {
-    const { trigger } = renderToggle({ trigger: 'span' })
+    const { trigger } = renderToggle({ trigger: 'SPAN' })
 
     for (const [key, expected] of [
       ['Enter', TEXT.ACTIVE],
@@ -230,11 +230,11 @@ describe('usePressToggle', () => {
   it('leaves Enter and Space to a trigger that handled them already', () => {
     // One that clicks itself on those keys, say; toggling here too would undo
     // its own toggle.
-    const { trigger } = renderToggle({ trigger: 'span' })
-    const HANDLED_ENTER = createEvent.keyDown(trigger, { key: 'Enter' })
-    HANDLED_ENTER.preventDefault()
+    const { trigger } = renderToggle({ trigger: 'SPAN' })
+    const handledEnter = createEvent.keyDown(trigger, { key: 'Enter' })
+    handledEnter.preventDefault()
 
-    fireEvent(trigger, HANDLED_ENTER)
+    fireEvent(trigger, handledEnter)
 
     expect(getState()).toBe(TEXT.INACTIVE)
   })
@@ -242,7 +242,7 @@ describe('usePressToggle', () => {
   it('leaves Enter and Space to a control inside the trigger', () => {
     // The browser clicks that control itself, and the click reaches the
     // trigger's own handler; clicking the trigger too would undo it.
-    renderToggle({ trigger: 'spanAroundButton' })
+    renderToggle({ trigger: 'SPAN_AROUND_BUTTON' })
 
     fireEvent.keyDown(screen.getByRole('button', { name: TEXT.TRIGGER }), {
       key: 'Enter',
@@ -253,7 +253,7 @@ describe('usePressToggle', () => {
 
   it('leaves Enter and Space to a text field as the trigger', () => {
     // Space types a space there, and Enter submits its form.
-    const { trigger } = renderToggle({ trigger: 'textInput' })
+    const { trigger } = renderToggle({ trigger: 'TEXT_INPUT' })
 
     for (const key of ['Enter', ' ']) {
       expect(fireEvent.keyDown(trigger, { key }), `${key} not cancelled`).toBe(
@@ -265,7 +265,7 @@ describe('usePressToggle', () => {
 
   it('toggles once for a held key, not on each repeat', () => {
     // A button clicks once however long the key is held.
-    const { trigger } = renderToggle({ trigger: 'span' })
+    const { trigger } = renderToggle({ trigger: 'SPAN' })
 
     fireEvent.keyDown(trigger, { key: ' ' })
     for (let i = 0; i < 3; i++)
@@ -306,7 +306,7 @@ describe('usePressToggle', () => {
     })
 
     it("leaves a keyboard's or screen reader's activation to what the trigger sits in", () => {
-      const { trigger } = renderToggle({ trigger: 'span', options: OPTIONS })
+      const { trigger } = renderToggle({ trigger: 'SPAN', options: OPTIONS })
 
       expect(fireEvent.click(trigger, { detail: 0 }), 'click went on').toBe(
         true
@@ -341,12 +341,12 @@ describe('usePressToggle', () => {
 
     it("reads a click with no pointerdown before it by the click's own pointer", () => {
       const { trigger } = renderToggle({ options: OPTIONS })
-      const TAP = createEvent.click(trigger, { detail: 1 })
+      const tap = createEvent.click(trigger, { detail: 1 })
       // The test DOM's click is a MouseEvent, where a browser's is a
       // PointerEvent naming its pointer.
-      Object.defineProperty(TAP, 'pointerType', { value: 'touch' })
+      Object.defineProperty(tap, 'pointerType', { value: 'touch' })
 
-      expect(fireEvent(trigger, TAP), 'click went on').toBe(false)
+      expect(fireEvent(trigger, tap), 'click went on').toBe(false)
       expect(getState()).toBe(TEXT.ACTIVE)
     })
 

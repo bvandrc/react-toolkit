@@ -9,7 +9,7 @@ const MINUTE_MS = 60_000
 const DAY_MS = 24 * 60 * MINUTE_MS
 
 /** `NOW`, `ms` later (or earlier, for a negative `ms`). */
-const fromNow = (ms: number) => new Date(NOW.getTime() + ms)
+const buildDateFromNow = (ms: number) => new Date(NOW.getTime() + ms)
 
 describe('useHasPassed', () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }))
@@ -26,15 +26,16 @@ describe('useHasPassed', () => {
   }
 
   it('is false with no date', () => {
-    expect(renderHasPassed(null).result.current).toBe(false)
-    expect(renderHasPassed(undefined).result.current).toBe(false)
+    for (const date of [null, undefined]) {
+      expect(renderHasPassed(date).result.current, String(date)).toBe(false)
+    }
   })
 
   it('is true for a date already past, and stays put', () => {
     const onRender = vi.fn()
     const { result } = renderHook(() => {
       onRender()
-      return useHasPassed(fromNow(-MINUTE_MS))
+      return useHasPassed(buildDateFromNow(-MINUTE_MS))
     })
     expect(result.current).toBe(true)
     onRender.mockClear()
@@ -51,7 +52,7 @@ describe('useHasPassed', () => {
   })
 
   it('turns true at the moment the date passes, and not before', () => {
-    const { result } = renderHasPassed(fromNow(30 * MINUTE_MS))
+    const { result } = renderHasPassed(buildDateFromNow(30 * MINUTE_MS))
 
     act(() => vi.advanceTimersByTime(30 * 60_000 - 1))
     expect(result.current).toBe(false)
@@ -66,7 +67,7 @@ describe('useHasPassed', () => {
     const onRender = vi.fn()
     const { result } = renderHook(() => {
       onRender()
-      return useHasPassed(fromNow(40 * DAY_MS))
+      return useHasPassed(buildDateFromNow(40 * DAY_MS))
     })
     onRender.mockClear()
 
@@ -85,10 +86,10 @@ describe('useHasPassed', () => {
   })
 
   it('follows a date moved back into the future', () => {
-    const { result, changeDate } = renderHasPassed(fromNow(-MINUTE_MS))
+    const { result, changeDate } = renderHasPassed(buildDateFromNow(-MINUTE_MS))
     expect(result.current).toBe(true)
 
-    changeDate(fromNow(5 * MINUTE_MS))
+    changeDate(buildDateFromNow(5 * MINUTE_MS))
     expect(result.current).toBe(false)
 
     act(() => vi.advanceTimersByTime(5 * 60_000))

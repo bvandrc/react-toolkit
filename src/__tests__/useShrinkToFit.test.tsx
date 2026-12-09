@@ -6,16 +6,18 @@ import { useShrinkToFit } from '../useShrinkToFit'
 
 const T_IDS = { LINE: 'line', TEXT: 'text' } as const
 
-// One line's height, as the text's own.
+/** One line's height, as the text's own. */
 const LINE_HEIGHT = 24
 
-// The text's sizes, largest first.
+/** The text's sizes, largest first. */
 const SIZES = ['large', 'medium', 'small'] as const
 
 type Size = (typeof SIZES)[number]
 
-// What the test DOM, which lays nothing out, measures: the line's width, the
-// sizes it wraps at, and its padding above and below.
+/**
+ * What the test DOM, which lays nothing out, measures: the line's width, the
+ * sizes it wraps at, and its padding above and below.
+ */
 const layout: { width: number; wrapsAt: Size[]; padding: number } = {
   width: 400,
   wrapsAt: [],

@@ -70,9 +70,9 @@ describe('blurFocusedTextInput', () => {
     input.focus()
     // happy-dom lets anything on the page take focus, so one off the page
     // stands in for an element that can't.
-    const UNFOCUSABLE = document.createElement('div')
+    const unfocusable = document.createElement('div')
 
-    expect(blurFocusedTextInput(UNFOCUSABLE)).toBe(true)
+    expect(blurFocusedTextInput(unfocusable)).toBe(true)
     expect(document.activeElement).not.toBe(input)
   })
 

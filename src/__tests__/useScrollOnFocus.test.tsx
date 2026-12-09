@@ -11,6 +11,11 @@ import {
 import type { ScrollIntoViewBehavior } from '@/useScrollIntoView'
 import { useScrollOnFocus } from '../useScrollOnFocus'
 
+const T_IDS = {
+  SCROLL_PARENT: 'scroll-parent',
+  FIELD: 'field',
+}
+
 const Field = ({
   scrollBehavior,
 }: {
@@ -19,15 +24,16 @@ const Field = ({
   const handlers = useScrollOnFocus('nearest', { scrollBehavior })
   // `fireEvent.focus`/`blur` dispatch directly, so this needs no real
   // interactivity of its own -- only the focus/blur handlers under test.
-  return <div data-testid="field" {...handlers} />
+  return <div data-testid={T_IDS.FIELD} {...handlers} />
 }
 
 /** How much of the scroll container shows at once. */
 const VISIBLE_HEIGHT = 200
 
 /**
- * Renders the field inside a scrollable ancestor, laid out as `layout` says
- * with `VISIBLE_HEIGHT` showing unless it says otherwise. `layout` is read
+ * Renders the field inside a scrollable ancestor, laid out as `layout` says.
+ *
+ * `VISIBLE_HEIGHT` shows unless `layout` says otherwise. `layout` is read
  * live, so a case can resize the field by changing it.
  */
 const renderFieldInScrollParent = (
@@ -35,12 +41,12 @@ const renderFieldInScrollParent = (
   scrollBehavior?: ScrollIntoViewBehavior
 ) => {
   const { getByTestId } = render(
-    <div data-testid="scroll-parent" style={{ overflowY: 'auto' }}>
+    <div data-testid={T_IDS.SCROLL_PARENT} style={{ overflowY: 'auto' }}>
       <Field scrollBehavior={scrollBehavior} />
     </div>
   )
-  const scrollParent = getByTestId('scroll-parent')
-  const field = getByTestId('field')
+  const scrollParent = getByTestId(T_IDS.SCROLL_PARENT)
+  const field = getByTestId(T_IDS.FIELD)
   // Onto the case's own object, so what it changes later still reaches the mock.
   mockScrollLayout(
     scrollParent,
