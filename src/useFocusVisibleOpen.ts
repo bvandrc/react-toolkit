@@ -6,7 +6,15 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useUnmount } from 'usehooks-ts'
 
-import { onFocusScrollEnd } from './utils'
+import { isNode, onFocusScrollEnd } from './utils'
+
+/**
+ * Whether a focus event is the element's own, or one of what's inside it,
+ * rather than one React bubbles up from a portal it renders, like a button in
+ * the tooltip it opens.
+ */
+const isOwnFocusEvent = (event: React.FocusEvent<HTMLElement>) =>
+  isNode(event.target) && event.currentTarget.contains(event.target)
 
 /**
  * Whether something an element opens, like a tooltip, is open, which focus
@@ -50,12 +58,19 @@ export const useFocusVisibleOpen = () => {
     () => ({
       onFocus: (event: React.FocusEvent<HTMLElement>) => {
         const element = event.currentTarget
+        if (!isOwnFocusEvent(event)) {
+          return
+        }
         cancelRef.current?.()
         cancelRef.current = onFocusScrollEnd(element, () =>
           setOpenState(element.matches(':focus-visible'))
         )
       },
-      onBlur: () => setOpen(false),
+      onBlur: (event: React.FocusEvent<HTMLElement>) => {
+        if (isOwnFocusEvent(event)) {
+          setOpen(false)
+        }
+      },
     }),
     [setOpen]
   )
