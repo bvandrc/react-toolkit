@@ -8,8 +8,10 @@ import type { Jsonifiable } from 'type-fest'
 
 import { onAppLeave } from './utils/page'
 
-/** Long enough to collapse a burst (e.g. a sync flush rewriting a whole
- *  collection), short enough that a write never feels at risk. */
+/**
+ * Long enough to collapse a burst (e.g. a sync flush rewriting a whole
+ * collection), short enough that a write never feels at risk.
+ */
 const PERSIST_DEBOUNCE_MS = 250
 
 type DebouncedWrite = ReturnType<typeof debounce<(v: Jsonifiable) => void>>

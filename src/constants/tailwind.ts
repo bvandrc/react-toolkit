@@ -6,7 +6,7 @@
  * Tailwind's default breakpoints in px, each the `min-width` its prefix
  * applies from.
  */
-//Copied rather than read from `tailwindcss/defaultTheme`, so the package
+// Copied rather than read from `tailwindcss/defaultTheme`, so the package
 // needs no Tailwind of its own; a unit test holds the two in step. Tailwind
 // writes them in rem, which media queries resolve against the browser's
 // default 16px, not the page's root font size.

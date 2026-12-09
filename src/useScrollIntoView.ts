@@ -18,13 +18,12 @@ import {
 } from './utils'
 
 /**
- * How long to suppress the scroll container's own scroll anchoring after
- * the one write below -- long enough to cover a layout shift nearby that's
- * still settling (a CSS transition resizing something under the element,
- * say), since anchoring reacting to that shift, not this hook, is what
- * actually moves `scrollTop` afterward. 300ms comfortably covers the
- * longest transition this fires alongside (the RTE toolbar's own 150ms
- * expand/collapse) plus a buffer for its layout to settle.
+ * How long the scroll container's own scroll anchoring stays off after an
+ * instant scroll.
+ *
+ * Long enough for a layout shift nearby to settle, like a CSS transition of a
+ * typical 150ms or so resizing something under the element, since anchoring
+ * reacting to that shift, not this hook, is what moves `scrollTop` afterward.
  */
 const ANCHOR_SUPPRESSION_MS = 300
 

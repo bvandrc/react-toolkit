@@ -9,6 +9,14 @@ import { useUnmount } from 'usehooks-ts'
 import { isNode, onFocusScrollEnd } from './utils'
 
 /**
+ * Whether a focus event is the element's own, or one of what's inside it,
+ * rather than one React bubbles up from a portal it renders, like a button in
+ * the tooltip it opens.
+ */
+const isOwnFocusEvent = (event: React.FocusEvent<HTMLElement>) =>
+  isNode(event.target) && event.currentTarget.contains(event.target)
+
+/**
  * Whether something an element opens, like a tooltip, is open, which focus
  * the browser would ring opens and blur closes, with the handlers that do so,
  * to spread onto the element.
@@ -37,14 +45,6 @@ import { isNode, onFocusScrollEnd } from './utils'
  * )
  * ```
  */
-/**
- * Whether a focus event is the element's own, or one of what's inside it,
- * rather than one React bubbles up from a portal it renders, like a button in
- * the tooltip it opens.
- */
-const isOwnFocusEvent = (event: React.FocusEvent<HTMLElement>) =>
-  isNode(event.target) && event.currentTarget.contains(event.target)
-
 export const useFocusVisibleOpen = () => {
   const [open, setOpenState] = useState(false)
   // Calls off an open still waiting on its focus scroll.
