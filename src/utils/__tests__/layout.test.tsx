@@ -82,6 +82,7 @@ describe('findScrollableAncestor', () => {
           <span>{TEXT.TARGET}</span>
         </div>,
       ],
+      // The node is skipped as its own scroll container, but not as a layer.
       [
         'the node itself',
         <span key="dialog" style={{ position: 'fixed' }}>
@@ -99,8 +100,9 @@ describe('findScrollableAncestor', () => {
     }
   })
 
-  it('finds a scroll container on the fixed layer, which does move the node', () => {
+  it('finds a scroll container that does move a node on a fixed layer', () => {
     const CASES = [
+      // A scroll container between the fixed layer and the node.
       [
         "a dialog's scrolling body",
         <div key="dialog" style={{ position: 'fixed' }}>
@@ -109,6 +111,7 @@ describe('findScrollableAncestor', () => {
           </div>
         </div>,
       ],
+      // The fixed element is itself the scroll container.
       [
         'a dialog that scrolls itself',
         <div
@@ -116,6 +119,21 @@ describe('findScrollableAncestor', () => {
           key="dialog"
           style={{ position: 'fixed', overflowY: 'auto' }}>
           <span>{TEXT.TARGET}</span>
+        </div>,
+      ],
+      // Laid out against a transformed ancestor in place of the viewport, so
+      // a scroll container around that ancestor moves it.
+      [
+        'one around a transformed ancestor',
+        <div
+          data-testid={T_IDS.NEAREST}
+          key="dialog"
+          style={{ overflowY: 'auto' }}>
+          <div style={{ transform: 'translateX(0)' }}>
+            <div style={{ position: 'fixed' }}>
+              <span>{TEXT.TARGET}</span>
+            </div>
+          </div>
         </div>,
       ],
     ] as const
