@@ -52,12 +52,15 @@ describe('installTabApis', () => {
       configurable: true,
       value: ownLocks,
     })
+    // Taken back even when an assertion below fails, since files share a worker.
+    onTestFinished(() => {
+      Reflect.deleteProperty(navigator, 'locks')
+    })
     const channelBefore = globalThis.BroadcastChannel
 
     installTabApis()()
 
     expect(navigator.locks, 'an own `locks` comes back').toBe(ownLocks)
     expect(globalThis.BroadcastChannel).toBe(channelBefore)
-    Reflect.deleteProperty(navigator, 'locks')
   })
 })

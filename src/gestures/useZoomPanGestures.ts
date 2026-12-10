@@ -6,7 +6,7 @@
 import { useRef } from 'react'
 import { useGesture } from '@use-gesture/react'
 
-// How far a wheel zooms per unit of its `deltaY`: about a fifth per notch.
+/** How far a wheel zooms per unit of its `deltaY`: about a fifth per notch. */
 const WHEEL_ZOOM_RATE = 0.002
 
 /** How much a wheel's turn scales a span: under 1, zooming in, for a negative `deltaY`, and over 1, zooming out, for a positive one. */

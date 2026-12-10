@@ -1,21 +1,24 @@
 import { useRef } from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 
 import { mockResizeObserver } from '@/test-support'
 import { useShrinkToFit } from '../useShrinkToFit'
+import { mockFonts } from './mock-fonts'
 
 const T_IDS = { LINE: 'line', TEXT: 'text' } as const
 
-// One line's height, as the text's own.
+/** One line's height, as the text's own. */
 const LINE_HEIGHT = 24
 
-// The text's sizes, largest first.
+/** The text's sizes, largest first. */
 const SIZES = ['large', 'medium', 'small'] as const
 
 type Size = (typeof SIZES)[number]
 
-// What the test DOM, which lays nothing out, measures: the line's width, the
-// sizes it wraps at, and its padding above and below.
+/**
+ * What the test DOM, which lays nothing out, measures: the line's width, the
+ * sizes it wraps at, and its padding above and below.
+ */
 const layout: { width: number; wrapsAt: Size[]; padding: number } = {
   width: 400,
   wrapsAt: [],
@@ -59,19 +62,6 @@ const mockLayout = () => {
       return LINE_HEIGHT * lines + layout.padding * 2
     }
   )
-}
-
-/** Stands in for `document.fonts`, which the test DOM lacks, returning a function that reports a font loaded. */
-const mockFonts = () => {
-  const fonts = new EventTarget()
-  Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
-  onTestFinished(() => {
-    Reflect.deleteProperty(document, 'fonts')
-  })
-  return () =>
-    act(() => {
-      fonts.dispatchEvent(new Event('loadingdone'))
-    })
 }
 
 /** The size the hook stepped the text to. */

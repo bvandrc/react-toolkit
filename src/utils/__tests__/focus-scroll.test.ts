@@ -89,14 +89,14 @@ describe('onFocusScrollEnd', () => {
       const container = createScrollContainer()
       const callback = vi.fn()
       onFocusScrollEnd(createElementAt(2000, container), callback)
-      const ENDS = {
+      const ends = {
         page: endPageScroll,
         container: () => container.dispatchEvent(new Event('scrollend')),
       }
       const [first, last] =
         order === 'page first'
-          ? [ENDS.page, ENDS.container]
-          : [ENDS.container, ENDS.page]
+          ? [ends.page, ends.container]
+          : [ends.container, ends.page]
 
       await waitForFrame()
       document.dispatchEvent(new Event('scroll', { bubbles: true }))

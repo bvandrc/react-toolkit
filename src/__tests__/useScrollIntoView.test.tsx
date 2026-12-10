@@ -3,6 +3,11 @@ import { act, render, renderHook } from '@testing-library/react'
 import { mockMatchMedia, mockScrollLayout } from '@/test-support'
 import { useScrollIntoView } from '../useScrollIntoView'
 
+const T_IDS = {
+  SCROLL_PARENT: 'scroll-parent',
+  EL: 'el',
+}
+
 /**
  * Renders a scrollable ancestor 200px tall with one child inside it, `top`
  * down its content and `height` tall.
@@ -15,12 +20,12 @@ const renderElInScrollParent = ({
   height: number
 }) => {
   const { getByTestId } = render(
-    <div data-testid="scroll-parent" style={{ overflowY: 'auto' }}>
-      <div data-testid="el" />
+    <div data-testid={T_IDS.SCROLL_PARENT} style={{ overflowY: 'auto' }}>
+      <div data-testid={T_IDS.EL} />
     </div>
   )
-  const scrollParent = getByTestId('scroll-parent')
-  const el = getByTestId('el')
+  const scrollParent = getByTestId(T_IDS.SCROLL_PARENT)
+  const el = getByTestId(T_IDS.EL)
   const { scrollTo } = mockScrollLayout(scrollParent, el, {
     top,
     height,

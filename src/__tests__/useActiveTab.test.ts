@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 
 import { installTabApis } from '@/test-support'
-import { useActiveTab } from '../useActiveTab'
+import { type ActiveTabStatus, useActiveTab } from '../useActiveTab'
 
 /** Each case's own, since Node's locks outlive the case that took them. */
 let lockName = ''
@@ -151,7 +151,7 @@ describe('useActiveTab', () => {
 
     describe('with `enabled` false', () => {
       /** Every status a toggleable tab has rendered, in order. */
-      const renderedStatuses: string[] = []
+      const renderedStatuses: ActiveTabStatus[] = []
 
       /** A tab whose `enabled` the case can change, logging each status it renders. */
       const renderToggleableTab = (enabled: boolean) => {
