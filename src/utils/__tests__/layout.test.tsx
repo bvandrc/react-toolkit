@@ -72,6 +72,63 @@ describe('findScrollableAncestor', () => {
       document.scrollingElement ?? document.documentElement
     )
   })
+
+  it("stops at a fixed layer, which a scroll container outside it doesn't move", () => {
+    const CASES = [
+      // A dialog rendered in place rather than portaled to the body.
+      [
+        'an ancestor',
+        <div key="dialog" style={{ position: 'fixed' }}>
+          <span>{TEXT.TARGET}</span>
+        </div>,
+      ],
+      [
+        'the node itself',
+        <span key="dialog" style={{ position: 'fixed' }}>
+          {TEXT.TARGET}
+        </span>,
+      ],
+    ] as const
+    for (const [fixed, dialog] of CASES) {
+      render(<div style={{ overflowY: 'auto' }}>{dialog}</div>)
+
+      expect(findScrollableAncestor(screen.getByText(TEXT.TARGET)), fixed).toBe(
+        document.scrollingElement ?? document.documentElement
+      )
+      document.body.innerHTML = ''
+    }
+  })
+
+  it('finds a scroll container on the fixed layer, which does move the node', () => {
+    const CASES = [
+      [
+        "a dialog's scrolling body",
+        <div key="dialog" style={{ position: 'fixed' }}>
+          <div data-testid={T_IDS.NEAREST} style={{ overflowY: 'auto' }}>
+            <span>{TEXT.TARGET}</span>
+          </div>
+        </div>,
+      ],
+      [
+        'a dialog that scrolls itself',
+        <div
+          data-testid={T_IDS.NEAREST}
+          key="dialog"
+          style={{ position: 'fixed', overflowY: 'auto' }}>
+          <span>{TEXT.TARGET}</span>
+        </div>,
+      ],
+    ] as const
+    for (const [container, dialog] of CASES) {
+      render(<div style={{ overflowY: 'auto' }}>{dialog}</div>)
+
+      expect(
+        findScrollableAncestor(screen.getByText(TEXT.TARGET)),
+        container
+      ).toBe(screen.getByTestId(T_IDS.NEAREST))
+      document.body.innerHTML = ''
+    }
+  })
 })
 
 /** Sets the page's own scroll padding for one case, as a sticky header would. */
@@ -401,6 +458,26 @@ describe('isInView', () => {
         createElementAt(210, fixedContainer),
         true,
       ],
+    ] as const
+    for (const [where, element, expected] of CASES) {
+      expect(isInView(element), where).toBe(expected)
+    }
+  })
+
+  it('measures an element on a fixed layer against the window, not a scroll container outside the layer', () => {
+    // A dialog rendered in place inside a scroll container, 200px to 300px
+    // down, which doesn't move it.
+    const container = createScrollContainer()
+    const fixedLayer = document.createElement('div')
+    fixedLayer.style.position = 'fixed'
+    container.append(fixedLayer)
+    const CASES = [
+      [
+        'in the window, outside the container',
+        createElementAt(100, fixedLayer),
+        true,
+      ],
+      ['below the window', createElementAt(2000, fixedLayer), false],
     ] as const
     for (const [where, element, expected] of CASES) {
       expect(isInView(element), where).toBe(expected)
