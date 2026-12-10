@@ -132,6 +132,34 @@ describe('findScrollableAncestor', () => {
       document.body.innerHTML = ''
     }
   })
+  it('finds a scroll container around an ancestor that a fixed layer is laid out against', () => {
+    // Each makes its element what a fixed descendant is laid out against, in
+    // place of the viewport.
+    const STYLES = [
+      { transform: 'translateX(0)' },
+      { filter: 'blur(0)' },
+      { contain: 'paint' },
+      // Among other properties, as `will-change` lists them.
+      { willChange: 'opacity, transform' },
+    ] satisfies React.CSSProperties[]
+    for (const style of STYLES) {
+      render(
+        <div data-testid={T_IDS.NEAREST} style={{ overflowY: 'auto' }}>
+          <div style={style}>
+            <div style={{ position: 'fixed' }}>
+              <span>{TEXT.TARGET}</span>
+            </div>
+          </div>
+        </div>
+      )
+
+      expect(
+        findScrollableAncestor(screen.getByText(TEXT.TARGET)),
+        JSON.stringify(style)
+      ).toBe(screen.getByTestId(T_IDS.NEAREST))
+      document.body.innerHTML = ''
+    }
+  })
 })
 
 /** Sets the page's own scroll padding for one case, as a sticky header would. */
@@ -360,6 +388,27 @@ describe('getTargetScrollTop', () => {
     for (const block of ['start', 'center', 'nearest'] as const) {
       expect(getTargetScrollTop(field, block), block).toBe(300)
     }
+  })
+
+  it('scrolls the page for an element on a fixed layer inside a transformed ancestor, which the page does move', () => {
+    vi.stubGlobal('innerHeight', 600)
+    setPageScrollPadding({ scrollPaddingTop: '48px' })
+    const card = document.createElement('div')
+    card.style.transform = 'translateX(0)'
+    const popover = document.createElement('div')
+    popover.style.position = 'fixed'
+    const field = document.createElement('input')
+    popover.append(field)
+    card.append(popover)
+    document.body.append(card)
+    vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ y: 10, height: 20 })
+    )
+    const page = document.documentElement
+    vi.spyOn(page, 'scrollTop', 'get').mockReturnValue(300)
+
+    // Its top, 10px down, under the 48px the page's padding keeps clear.
+    expect(getTargetScrollTop(field, 'start')).toBe(262)
   })
 })
 

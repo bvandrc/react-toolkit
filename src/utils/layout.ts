@@ -3,7 +3,7 @@
  * them puts them.
  */
 
-import { isOnFixedLayer } from './layout-internal'
+import { holdsFixedDescendants, isOnFixedLayer } from './layout-internal'
 
 /** An x and y pair, in px. */
 export interface Point {
@@ -15,30 +15,30 @@ export interface Point {
  * The nearest ancestor of `node` whose own overflow scrolls, or the document's
  * scrolling element when none does.
  *
- * On a fixed layer, like a dialog, only a scroll container inside that layer
- * counts, since scrolling one outside it doesn't move `node`. With none
- * there, it's the document's scrolling element, which the layout helpers
- * leave still for an element on a fixed layer.
+ * On a fixed layer, like a dialog, a scroll container outside that layer
+ * doesn't move `node`, so it's skipped, up to any transformed or filtered
+ * ancestor the layer is laid out against in place of the viewport.
  */
 export const findScrollableAncestor = (node: HTMLElement): HTMLElement => {
-  const page =
-    (document.scrollingElement as HTMLElement | null) ??
-    document.documentElement
+  // Whether the walk is past a fixed element but short of what it's laid out
+  // against, where a scroll container doesn't move it.
+  let pastFixed = false
   for (let el: HTMLElement | null = node; el; el = el.parentElement) {
-    const { overflowY, position } = getComputedStyle(el)
+    const style = getComputedStyle(el)
+    // This one moves the fixed element with it, so a scroll container from
+    // here up moves it too.
+    if (pastFixed && holdsFixedDescendants(style)) pastFixed = false
     // The node is what gets scrolled into view, not where it scrolls. A fixed
     // element that scrolls does move what's inside it, so overflow comes
-    // first.
-    if (el !== node && (overflowY === 'auto' || overflowY === 'scroll')) {
-      return el
-    }
-    // A fixed element inside a transformed or filtered ancestor moves with
-    // that ancestor, and so with a scroll container around it, which this
-    // misses, as `isOnFixedLayer` does; dialogs portal to the body, out of
-    // any such ancestor.
-    if (position === 'fixed') return page
+    // before position.
+    const scrolls = style.overflowY === 'auto' || style.overflowY === 'scroll'
+    if (el !== node && !pastFixed && scrolls) return el
+    if (style.position === 'fixed') pastFixed = true
   }
-  return page
+  return (
+    (document.scrollingElement as HTMLElement | null) ??
+    document.documentElement
+  )
 }
 
 /** A scroll padding's computed value in px, where a percentage is of the scrollport's height. */
