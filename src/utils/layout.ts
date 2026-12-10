@@ -14,18 +14,31 @@ export interface Point {
 /**
  * The nearest ancestor of `node` whose own overflow scrolls, or the document's
  * scrolling element when none does.
+ *
+ * On a fixed layer, like a dialog, only a scroll container inside that layer
+ * counts, since scrolling one outside it doesn't move `node`. With none
+ * there, it's the document's scrolling element, which the layout helpers
+ * leave still for an element on a fixed layer.
  */
 export const findScrollableAncestor = (node: HTMLElement): HTMLElement => {
-  let el = node.parentElement
-  while (el) {
-    const { overflowY } = getComputedStyle(el)
-    if (overflowY === 'auto' || overflowY === 'scroll') return el
-    el = el.parentElement
-  }
-  return (
+  const page =
     (document.scrollingElement as HTMLElement | null) ??
     document.documentElement
-  )
+  for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+    const { overflowY, position } = getComputedStyle(el)
+    // The node is what gets scrolled into view, not where it scrolls. A fixed
+    // element that scrolls does move what's inside it, so overflow comes
+    // first.
+    if (el !== node && (overflowY === 'auto' || overflowY === 'scroll')) {
+      return el
+    }
+    // A fixed element inside a transformed or filtered ancestor moves with
+    // that ancestor, and so with a scroll container around it, which this
+    // misses, as `isOnFixedLayer` does; dialogs portal to the body, out of
+    // any such ancestor.
+    if (position === 'fixed') return page
+  }
+  return page
 }
 
 /** A scroll padding's computed value in px, where a percentage is of the scrollport's height. */
