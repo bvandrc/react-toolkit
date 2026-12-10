@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
+import { useOnFitChange } from './useOnFitChange'
 import { getContentHeight } from './utils'
 
 type Fit = { step: number; isSettled: boolean }
@@ -25,8 +26,10 @@ export type ShrinkToFitOptions = {
  * How many steps down from its largest size a line's text takes: the fewest
  * that keep the line on one line, or none where no step does.
  *
- * It measures before the browser paints, so no size flashes, and again
- * whenever the line's width or `stepCount` changes, or a font loads.
+ * It measures before the browser paints, so no size flashes on mount, and
+ * again whenever the line's width or `stepCount` changes, or a font loads. As
+ * the line narrows, it can wrap for a frame before stepping down. Where a row
+ * should swap to a shorter form instead, see `useCollapseToFit`.
  *
  * @example
  * ```tsx
@@ -77,36 +80,13 @@ export const useShrinkToFit = ({
       setFit({ step: 0, isSettled: true })
     }
   }, [fit, lineRef, textRef, stepCount])
-  useIsomorphicLayoutEffect(() => {
-    const line = lineRef.current
-    if (!line) {
-      return
-    }
-    let width = line.offsetWidth
-    const observer = new ResizeObserver(() => {
-      // Only its width changes what fits; its height changes as it measures.
-      const newWidth = line.offsetWidth
-      if (newWidth === width) {
-        return
-      }
-      // Narrower, no larger size fits that didn't before, so it steps on from
-      // where it is; wider, it starts again from the largest.
-      const isNarrower = newWidth < width
-      width = newWidth
-      setFit(({ step }) =>
-        isNarrower ? { step, isSettled: false } : UNMEASURED
-      )
-    })
-    observer.observe(line)
-    // A font that loads late changes how wide the text runs, whenever it
-    // starts loading. Not every DOM has `document.fonts`.
-    const fonts = document.fonts as FontFaceSet | undefined
-    const remeasure = () => setFit(UNMEASURED)
-    fonts?.addEventListener('loadingdone', remeasure)
-    return () => {
-      observer.disconnect()
-      fonts?.removeEventListener('loadingdone', remeasure)
-    }
-  }, [lineRef])
+  useOnFitChange(lineRef, (change) => {
+    // Narrower, no larger size fits that didn't before, so it steps on from
+    // where it is. Wider, or in a font that runs another width, it starts
+    // again from the largest.
+    setFit(({ step }) =>
+      change === 'narrower' ? { step, isSettled: false } : UNMEASURED
+    )
+  })
   return fit.step
 }
