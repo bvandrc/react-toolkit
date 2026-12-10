@@ -17,6 +17,7 @@ import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   findScrollableAncestor,
   getVisibleBounds,
+  isOnFixedLayer,
   isTouchDevice,
   type ScrollBlock,
 } from './utils'
@@ -75,8 +76,15 @@ export const useScrollOnFocus = (
 
   const restoreSettledOffset = useCallback((el: HTMLElement) => {
     const scrollParent = findScrollableAncestor(el)
-    scrollParent.scrollTop +=
-      getOffsetInScrollParent(el) - settledOffsetRef.current
+    // The page's scroll doesn't move a field on a fixed layer, so it can't
+    // undo whatever did, like a dialog re-centering, and would only move the
+    // content behind it. The write stays, to bring the page's rendered and
+    // reported scroll back in agreement.
+    const pageMovesField =
+      scrollParent !== document.scrollingElement || !isOnFixedLayer(el)
+    scrollParent.scrollTop += pageMovesField
+      ? getOffsetInScrollParent(el) - settledOffsetRef.current
+      : 0
   }, [])
 
   // The keyboard shrinks the viewport only after focus, which can cut off a
