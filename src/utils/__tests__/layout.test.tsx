@@ -100,7 +100,7 @@ describe('findScrollableAncestor', () => {
     }
   })
 
-  it('finds a scroll container that does move a node on a fixed layer', () => {
+  it('finds a scroll container on the fixed layer, which does move the node', () => {
     const CASES = [
       // A scroll container between the fixed layer and the node.
       [
@@ -119,21 +119,6 @@ describe('findScrollableAncestor', () => {
           key="dialog"
           style={{ position: 'fixed', overflowY: 'auto' }}>
           <span>{TEXT.TARGET}</span>
-        </div>,
-      ],
-      // Laid out against a transformed ancestor in place of the viewport, so
-      // a scroll container around that ancestor moves it.
-      [
-        'one around a transformed ancestor',
-        <div
-          data-testid={T_IDS.NEAREST}
-          key="dialog"
-          style={{ overflowY: 'auto' }}>
-          <div style={{ transform: 'translateX(0)' }}>
-            <div style={{ position: 'fixed' }}>
-              <span>{TEXT.TARGET}</span>
-            </div>
-          </div>
         </div>,
       ],
     ] as const

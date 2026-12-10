@@ -15,61 +15,30 @@ export interface Point {
  * The nearest ancestor of `node` whose own overflow scrolls, or the document's
  * scrolling element when none does.
  *
- * On a fixed layer, like a dialog, a scroll container outside that layer
- * doesn't move `node`, so it's skipped. That covers one between a fixed
- * element and a transformed or filtered ancestor, which the fixed element
- * then moves with in place of the viewport.
+ * On a fixed layer, like a dialog, only a scroll container inside that layer
+ * counts, since scrolling one outside it doesn't move `node`. With none
+ * there, it's the document's scrolling element, which the layout helpers
+ * leave still for an element on a fixed layer.
  */
 export const findScrollableAncestor = (node: HTMLElement): HTMLElement => {
-  // Whether the walk is between a fixed element and whatever it's laid out
-  // against, where a scroll container doesn't move it.
-  let pastFixed = false
-  for (let el: HTMLElement | null = node; el; el = el.parentElement) {
-    const style = getComputedStyle(el)
-    // That ancestor moves the fixed element with it, so one that scrolls, or
-    // a scroll container around it, moves it too.
-    if (pastFixed && holdsFixedDescendants(style)) pastFixed = false
-    // The node is what gets scrolled into view, not where it scrolls. A fixed
-    // element that scrolls does move what's inside it, so overflow comes
-    // before position.
-    const scrolls = style.overflowY === 'auto' || style.overflowY === 'scroll'
-    if (el !== node && !pastFixed && scrolls) return el
-    if (style.position === 'fixed') pastFixed = true
-  }
-  return (
+  const page =
     (document.scrollingElement as HTMLElement | null) ??
     document.documentElement
-  )
-}
-
-/**
- * Whether an element with `style` is what a fixed descendant is laid out
- * against, in place of the viewport, so it moves with the element.
- */
-const holdsFixedDescendants = (style: CSSStyleDeclaration) => {
-  // Unset, a test DOM leaves these empty, or undefined where it doesn't know
-  // the property, where a browser gives `none`.
-  const isSet = (value: string | undefined) =>
-    Boolean(value) && value !== 'none'
-  const contain = style.contain.split(' ')
-  const willChange = style.willChange.split(',').map((value) => value.trim())
-  return (
-    [
-      style.transform,
-      style.translate,
-      style.rotate,
-      style.scale,
-      style.perspective,
-      style.filter,
-      style.backdropFilter,
-    ].some(isSet) ||
-    ['layout', 'paint', 'strict', 'content'].some((value) =>
-      contain.includes(value)
-    ) ||
-    ['transform', 'translate', 'rotate', 'scale', 'perspective', 'filter'].some(
-      (value) => willChange.includes(value)
-    )
-  )
+  for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+    const { overflowY, position } = getComputedStyle(el)
+    // The node is what gets scrolled into view, not where it scrolls. A fixed
+    // element that scrolls does move what's inside it, so overflow comes
+    // first.
+    if (el !== node && (overflowY === 'auto' || overflowY === 'scroll')) {
+      return el
+    }
+    // A fixed element inside a transformed or filtered ancestor moves with
+    // that ancestor, and so with a scroll container around it, which this
+    // misses, as `isOnFixedLayer` does; dialogs portal to the body, out of
+    // any such ancestor.
+    if (position === 'fixed') return page
+  }
+  return page
 }
 
 /** A scroll padding's computed value in px, where a percentage is of the scrollport's height. */
