@@ -490,11 +490,13 @@ describe('isInView', () => {
     fixedLayer.style.position = 'fixed'
     container.append(fixedLayer)
     const CASES = [
+      // Above the container's visible part, which would count against it.
       [
         'in the window, outside the container',
         createElementAt(100, fixedLayer),
         true,
       ],
+      // The window still bounds it.
       ['below the window', createElementAt(2000, fixedLayer), false],
     ] as const
     for (const [where, element, expected] of CASES) {
