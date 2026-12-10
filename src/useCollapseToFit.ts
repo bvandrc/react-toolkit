@@ -25,10 +25,12 @@ export type CollapseToFitOptions = {
  * Whether a row should show a collapsed form of its content, because the full
  * form would overflow it.
  *
- * It measures before the browser paints, so a form that doesn't fit never
- * shows, and again whenever the row's width changes or a font loads. While
- * collapsed it can't know the full form's width, so it tries the full form
- * again each time the row widens. Always `false` while `isEnabled` is.
+ * It measures before the browser paints, on mount and after every render
+ * while the full form shows, and again whenever the row's width changes or a
+ * font loads. As the row narrows, the full form can overflow for a frame
+ * before it collapses. While collapsed it can't know the full form's width, so
+ * it tries the full form again each time the row widens, and a try that
+ * doesn't fit never shows. Always `false` while `isEnabled` is.
  *
  * @example
  * ```tsx
@@ -48,16 +50,18 @@ export const useCollapseToFit = ({
   isEnabled = true,
 }: CollapseToFitOptions) => {
   const [isCollapsed, setIsCollapsed] = useState(false)
-  // Checked after every change to whether it's collapsed, so a try at the full
-  // form that overflows collapses before it's painted.
+  // Checked after every commit, so content that grows without a resize, or a
+  // try at the full form that overflows, collapses before it's painted.
   useIsomorphicLayoutEffect(() => {
     const row = rowRef.current
     if (!isEnabled) {
-      setIsCollapsed(false)
+      if (isCollapsed) {
+        setIsCollapsed(false)
+      }
     } else if (!isCollapsed && row && getIsOverflowing(row)) {
       setIsCollapsed(true)
     }
-  }, [rowRef, isEnabled, isCollapsed])
+  })
   useOnFitChange(
     rowRef,
     (change) => {

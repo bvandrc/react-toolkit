@@ -1,8 +1,9 @@
 import { useRef } from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 
 import { mockResizeObserver } from '@/test-support'
 import { useCollapseToFit } from '../useCollapseToFit'
+import { mockFonts } from './mock-fonts'
 
 const T_IDS = { ROW: 'row' } as const
 
@@ -47,19 +48,6 @@ const mockLayout = () => {
   )
 }
 
-/** Stands in for `document.fonts`, which the test DOM lacks, returning a function that reports a font loaded. */
-const mockFonts = () => {
-  const fonts = new EventTarget()
-  Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
-  onTestFinished(() => {
-    Reflect.deleteProperty(document, 'fonts')
-  })
-  return () =>
-    act(() => {
-      fonts.dispatchEvent(new Event('loadingdone'))
-    })
-}
-
 /** The form the hook picked. */
 const getForm = () => screen.getByTestId(T_IDS.ROW).textContent
 
@@ -71,12 +59,15 @@ describe('useCollapseToFit', () => {
 
   it('collapses only while the full form overflows the row', () => {
     const CASES = [
+      // Room to spare.
       [300, FORMS.FULL],
       // Exactly as wide as the row.
       [400, FORMS.FULL],
       // Over by a pixel, which subpixel rounding can make of a fit.
       [401, FORMS.FULL],
+      // The least overflow that counts.
       [402, FORMS.COLLAPSED],
+      // Twice as wide as the row.
       [800, FORMS.COLLAPSED],
     ] as const
     for (const [fullWidth, expected] of CASES) {
@@ -106,6 +97,16 @@ describe('useCollapseToFit', () => {
     expect(getForm()).toBe(FORMS.FULL)
   })
 
+  it('collapses when its content grows past the row, without a resize', () => {
+    const { rerender } = render(<CollapsingRow />)
+    expect(getForm()).toBe(FORMS.FULL)
+
+    // Another action, say, at the same row width.
+    layout.fullWidth = 500
+    rerender(<CollapsingRow />)
+    expect(getForm()).toBe(FORMS.COLLAPSED)
+  })
+
   it('measures again once a font loads, which changes how wide the full form runs', () => {
     const loadFont = mockFonts()
     render(<CollapsingRow />)
@@ -121,7 +122,6 @@ describe('useCollapseToFit', () => {
   })
 
   it('stays full while disabled, and measures afresh once enabled', () => {
-    const resize = mockResizeObserver()
     layout.fullWidth = 500
     const { rerender } = render(<CollapsingRow isEnabled={false} />)
     expect(getForm()).toBe(FORMS.FULL)
@@ -132,7 +132,6 @@ describe('useCollapseToFit', () => {
     // Disabled while collapsed, then enabled where the full form fits.
     rerender(<CollapsingRow isEnabled={false} />)
     layout.fullWidth = 300
-    resize()
     rerender(<CollapsingRow />)
     expect(getForm()).toBe(FORMS.FULL)
   })

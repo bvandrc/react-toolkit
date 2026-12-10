@@ -26,9 +26,10 @@ export type ShrinkToFitOptions = {
  * How many steps down from its largest size a line's text takes: the fewest
  * that keep the line on one line, or none where no step does.
  *
- * It measures before the browser paints, so no size flashes, and again
- * whenever the line's width or `stepCount` changes, or a font loads. Where a
- * row should swap to a shorter form instead, see `useCollapseToFit`.
+ * It measures before the browser paints, so no size flashes on mount, and
+ * again whenever the line's width or `stepCount` changes, or a font loads. As
+ * the line narrows, it can wrap for a frame before stepping down. Where a row
+ * should swap to a shorter form instead, see `useCollapseToFit`.
  *
  * @example
  * ```tsx
