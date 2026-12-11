@@ -4,7 +4,8 @@
  */
 
 import { blurFocusedTextInput } from './input'
-import { shouldScrollInstantly, toPx } from './layout-internal'
+import { shouldScrollInstantly } from './layout'
+import { toPx } from './layout-internal'
 
 /**
  * Focuses a Radix dialog's own box as it opens, rather than whatever Radix

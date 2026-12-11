@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react'
 
-import { mockScrollLayout, mockVisualViewport } from '@/test-support'
+import {
+  mockMatchMedia,
+  mockScrollLayout,
+  mockVisualViewport,
+} from '@/test-support'
 import {
   findScrollableAncestor,
   getContentHeight,
@@ -8,6 +12,7 @@ import {
   getTargetScrollTop,
   getVisibleBounds,
   isInView,
+  shouldScrollInstantly,
 } from '../layout'
 import {
   createElementAt,
@@ -487,5 +492,24 @@ describe('isInView', () => {
     for (const [where, element, expected] of CASES) {
       expect(isInView(element), where).toBe(expected)
     }
+  })
+})
+
+describe('shouldScrollInstantly', () => {
+  it('jumps for a user who prefers reduced motion, and glides otherwise', () => {
+    for (const prefersReduced of [true, false]) {
+      mockMatchMedia(
+        (query) =>
+          prefersReduced && query === '(prefers-reduced-motion: reduce)'
+      )
+
+      expect(shouldScrollInstantly(), `${prefersReduced}`).toBe(prefersReduced)
+    }
+  })
+
+  it('jumps where the DOM has no `matchMedia` to ask', () => {
+    vi.stubGlobal('matchMedia', undefined)
+
+    expect(shouldScrollInstantly()).toBe(true)
   })
 })

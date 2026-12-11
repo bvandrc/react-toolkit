@@ -41,6 +41,20 @@ export const findScrollableAncestor = (node: HTMLElement): HTMLElement => {
   return page
 }
 
+/**
+ * Whether a smooth scroll should jump instead: the user prefers reduced
+ * motion, or the DOM can't say, like jsdom, which has no `matchMedia`.
+ *
+ * @example
+ * ```ts
+ * if (shouldScrollInstantly()) box.scrollTop = top
+ * else box.scrollTo({ top, behavior: 'smooth' })
+ * ```
+ */
+export const shouldScrollInstantly = () =>
+  typeof window.matchMedia !== 'function' ||
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /** A scroll padding's computed value in px, where a percentage is of the scrollport's height. */
 const toScrollPaddingPx = (value: string, scrollportHeight: number) => {
   // `auto`, and the empty value a DOM that doesn't lay out leaves, are none.

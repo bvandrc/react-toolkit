@@ -49,6 +49,7 @@ Requires React 18 or 19. ESM only, with types included. Each export's JSDoc, shi
 | `useMakeRoomForPopover` | When a popover mounts too tall to fit above or below its trigger, scrolls the trigger's scroll area so it does. |
 | `getTargetScrollTop` | The `scrollTop` that brings an element into view within its scroll container. |
 | `findScrollableAncestor` | The nearest ancestor that scrolls, or the document's scrolling element. |
+| `shouldScrollInstantly` | Whether a smooth scroll should jump instead: the user prefers reduced motion, or the DOM can't tell, as in jsdom. |
 | `getVisibleBounds` | The visible top and bottom of a scroll container, in viewport coordinates, minus its scroll padding and the on-screen keyboard. |
 | `onFocusScrollEnd` | Calls back once the scroll that focusing an element brings has finished. Works outside React. |
 | `useUrlHashTarget` | Scrolls to the element the URL's `#` names once the app has rendered it, and again when the `#` changes to one with parameters, like `#pricing?plan=pro`. Returns the `#`'s target once the page has landed, past the jump's scroll, so a tooltip opened on it stays open. |
