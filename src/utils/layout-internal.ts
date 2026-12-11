@@ -3,6 +3,12 @@
  * one module needs; not exported from the package.
  */
 
+/**
+ * A computed CSS length's px value, or 0 for one that isn't a number, like
+ * `auto` or the empty value a DOM that doesn't lay out leaves.
+ */
+export const toPx = (value: string) => Number.parseFloat(value) || 0
+
 /** Whether `el`, or an ancestor, is `position: fixed`, which keeps it still as the page scrolls. */
 export const isOnFixedLayer = (el: HTMLElement) => {
   // A fixed element inside a transformed or filtered ancestor scrolls with

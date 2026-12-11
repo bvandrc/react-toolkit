@@ -161,7 +161,10 @@ describe('useScrollOnFocus', () => {
       DOMRect.fromRect(fieldRect)
     )
     const page = document.documentElement
-    vi.spyOn(page, 'scrollTop', 'get').mockReturnValue(300)
+    // Scrolled for real rather than through a getter spy: spying both halves
+    // of `scrollTop` restores the setter's spy over the getter's original,
+    // leaving the page reading 300 for every file after this one.
+    page.scrollTop = 300
     const setScrollTop = vi.spyOn(page, 'scrollTop', 'set')
 
     fireEvent.focus(field)
