@@ -15,6 +15,7 @@ import {
   getTargetScrollTop,
   type ScrollBlock,
   SMOOTH_SCROLL_MAX_MS,
+  shouldScrollInstantly,
 } from './utils'
 
 /**
@@ -29,8 +30,6 @@ const ANCHOR_SUPPRESSION_MS = 300
 
 /** Above a single device pixel, so a sub-pixel gap doesn't trigger a write that rounds away to nothing. */
 const SNAP_PX = 1
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
  * How a scroll gets there.
@@ -153,10 +152,9 @@ export const useScrollIntoView = ({
 
       const smooth =
         behavior === 'smooth' &&
-        // Test DOMs like jsdom have neither, so they get the jump.
+        // Test DOMs like jsdom have no `scrollTo`, so they get the jump.
         typeof scrollParent.scrollTo === 'function' &&
-        typeof window.matchMedia === 'function' &&
-        !window.matchMedia(REDUCED_MOTION_QUERY).matches
+        !shouldScrollInstantly()
       // Writing `scrollTop` at all -- even to the value it's already at --
       // is a live scroll action, not a guaranteed no-op: with anchoring
       // suppressed but a transition still resizing something nearby, an

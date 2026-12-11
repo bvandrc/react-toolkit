@@ -16,6 +16,8 @@ afterEach(() => {
   cleanup()
   document.body.innerHTML = ''
   document.body.removeAttribute('style')
+  // Nothing else puts the page's own scroll back.
+  document.documentElement.scrollTop = 0
   localStorage.clear()
   vi.useRealTimers()
 })

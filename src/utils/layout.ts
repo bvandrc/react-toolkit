@@ -3,7 +3,7 @@
  * them puts them.
  */
 
-import { isOnFixedLayer } from './layout-internal'
+import { isOnFixedLayer, toPx } from './layout-internal'
 
 /** An x and y pair, in px. */
 export interface Point {
@@ -41,13 +41,27 @@ export const findScrollableAncestor = (node: HTMLElement): HTMLElement => {
   return page
 }
 
+/**
+ * Whether a smooth scroll should jump instead: the user prefers reduced
+ * motion, or the DOM can't say, like jsdom, which has no `matchMedia`.
+ *
+ * @example
+ * ```ts
+ * if (shouldScrollInstantly()) box.scrollTop = top
+ * else box.scrollTo({ top, behavior: 'smooth' })
+ * ```
+ */
+export const shouldScrollInstantly = () =>
+  typeof window.matchMedia !== 'function' ||
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /** A scroll padding's computed value in px, where a percentage is of the scrollport's height. */
 const toScrollPaddingPx = (value: string, scrollportHeight: number) => {
   // `auto`, and the empty value a DOM that doesn't lay out leaves, are none.
   // So is a `calc()` mixing a percentage and a length, which the browser
   // keeps unresolved; a plain length or percentage, as Tailwind's
   // `scroll-pt-*` gives, comes through.
-  const length = Number.parseFloat(value) || 0
+  const length = toPx(value)
   return value.endsWith('%') ? (length / 100) * scrollportHeight : length
 }
 
@@ -152,11 +166,7 @@ export const getRoomAround = (el: Element) => {
 /** How tall `el`'s content is, inside its padding and border. */
 export const getContentHeight = (el: HTMLElement) => {
   const { paddingTop, paddingBottom } = getComputedStyle(el)
-  // A DOM that doesn't lay out may leave it empty, which is no padding.
-  const padding =
-    (Number.parseFloat(paddingTop) || 0) +
-    (Number.parseFloat(paddingBottom) || 0)
-  return el.clientHeight - padding
+  return el.clientHeight - toPx(paddingTop) - toPx(paddingBottom)
 }
 
 /**

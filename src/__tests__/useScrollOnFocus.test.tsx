@@ -146,6 +146,36 @@ describe('useScrollOnFocus', () => {
     expect(scrollParent.scrollTop).toBe(0)
   })
 
+  it('leaves the page behind a fixed layer where it is once the keyboard closes, though the field moved', () => {
+    mockTouchDevice(true)
+    // A dialog with no scroll container of its own, so the page is the
+    // field's scroll parent.
+    const { getByTestId } = render(
+      <div style={{ position: 'fixed' }}>
+        <Field />
+      </div>
+    )
+    const field = getByTestId(T_IDS.FIELD)
+    const fieldRect = { y: 100, height: 40 }
+    vi.spyOn(field, 'getBoundingClientRect').mockImplementation(() =>
+      DOMRect.fromRect(fieldRect)
+    )
+    const page = document.documentElement
+    // Scrolled for real rather than through a getter spy: spying both halves
+    // of `scrollTop` restores the setter's spy over the getter's original,
+    // leaving the page reading 300 for every file after this one.
+    page.scrollTop = 300
+    const setScrollTop = vi.spyOn(page, 'scrollTop', 'set')
+
+    fireEvent.focus(field)
+    // The dialog re-centering as the keyboard closes.
+    fieldRect.y = 200
+    fireEvent.blur(field)
+
+    // Written back to where it was, rather than 100px on to 400.
+    expect(setScrollTop.mock.calls).toEqual([[300]])
+  })
+
   it('leaves the scroll position alone on blur without a touch screen', () => {
     mockTouchDevice(false)
     const { field, scrollParent } = renderFieldInScrollParent({
