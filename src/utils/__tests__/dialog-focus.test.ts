@@ -159,18 +159,6 @@ describe('focusAndScrollTo', () => {
       })
     })
 
-    it('stays put once the user moves around the dialog first', () => {
-      mockMatchMedia(() => false)
-      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-        const { dialog, scrollTo } = createDelayedOpen()
-
-        dialog.dispatchEvent(new Event(type))
-        vi.advanceTimersByTime(SCROLL_DELAY_MS)
-
-        expect(scrollTo, type).not.toHaveBeenCalled()
-      }
-    })
-
     it('jumps instead for a user who prefers reduced motion', () => {
       mockMatchMedia((query) => query.includes('prefers-reduced-motion'))
 

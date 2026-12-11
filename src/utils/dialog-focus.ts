@@ -31,8 +31,7 @@ export const focusDialogItself = (e: Event) => {
  *
  * With `scrollDelayMs`, the dialog opens at the top and glides down to the
  * element after that long, or jumps there for a user who prefers reduced
- * motion. Scrolling, tapping, or pressing a key in the dialog before then
- * cancels it.
+ * motion.
  */
 export const focusAndScrollTo =
   (id: string, { scrollDelayMs }: { scrollDelayMs?: number } = {}) =>
@@ -61,35 +60,15 @@ export const focusAndScrollTo =
       return
     }
 
-    const stopListening = () => {
-      for (const type of USER_SCROLL_EVENTS)
-        content.removeEventListener(type, cancel)
-    }
-    const timer = setTimeout(() => {
-      stopListening()
+    // A dialog closed before then is detached, where the scroll does nothing.
+    setTimeout(() => {
       // Measured now, past the opening zoom, so a layout shift during the
       // delay, like a font loading, is counted.
       const top = getScrollTop()
       if (shouldScrollInstantly()) content.scrollTop = top
       else content.scrollTo({ top, behavior: 'smooth' })
     }, scrollDelayMs)
-    // A user already moving around the dialog keeps their place. One that
-    // closes it first leaves a detached box, where the scroll does nothing.
-    const cancel = () => {
-      clearTimeout(timer)
-      stopListening()
-    }
-    for (const type of USER_SCROLL_EVENTS)
-      content.addEventListener(type, cancel, { passive: true })
   }
-
-// What a user does to move around a dialog themselves.
-const USER_SCROLL_EVENTS = [
-  'wheel',
-  'touchstart',
-  'pointerdown',
-  'keydown',
-] as const
 
 // Measured on offsets rather than bounding boxes, which the dialog's opening
 // zoom would scale.
