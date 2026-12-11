@@ -10,10 +10,10 @@
 export const toPx = (value: string) => Number.parseFloat(value) || 0
 
 /**
- * Whether a smooth scroll should jump instead: the user asks for less motion,
- * or the DOM can't say, like jsdom, which has no `matchMedia`.
+ * Whether a smooth scroll should jump instead: the user prefers reduced
+ * motion, or the DOM can't say, like jsdom, which has no `matchMedia`.
  */
-export const prefersReducedMotion = () =>
+export const shouldScrollInstantly = () =>
   typeof window.matchMedia !== 'function' ||
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 

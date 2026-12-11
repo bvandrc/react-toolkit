@@ -13,9 +13,9 @@ import { useTimer } from './useTimer'
 import {
   findScrollableAncestor,
   getTargetScrollTop,
-  prefersReducedMotion,
   type ScrollBlock,
   SMOOTH_SCROLL_MAX_MS,
+  shouldScrollInstantly,
 } from './utils'
 
 /**
@@ -154,7 +154,7 @@ export const useScrollIntoView = ({
         behavior === 'smooth' &&
         // Test DOMs like jsdom have no `scrollTo`, so they get the jump.
         typeof scrollParent.scrollTo === 'function' &&
-        !prefersReducedMotion()
+        !shouldScrollInstantly()
       // Writing `scrollTop` at all -- even to the value it's already at --
       // is a live scroll action, not a guaranteed no-op: with anchoring
       // suppressed but a transition still resizing something nearby, an

@@ -19,11 +19,11 @@ describe('focusDialogItself', () => {
   it('focuses the box it was dispatched on, cancelling what Radix would focus', () => {
     const { dialog } = createDialogWithField()
     dialog?.addEventListener('focus.autoFocus', focusDialogItself)
-    const EVENT = new Event('focus.autoFocus', { cancelable: true })
+    const event = new Event('focus.autoFocus', { cancelable: true })
 
-    dialog?.dispatchEvent(EVENT)
+    dialog?.dispatchEvent(event)
 
-    expect(EVENT.defaultPrevented).toBe(true)
+    expect(event.defaultPrevented).toBe(true)
     expect(document.activeElement).toBe(dialog)
   })
 })
@@ -34,6 +34,16 @@ describe('leaveTextField', () => {
     field?.focus()
 
     expect(leaveTextField()).toBe(true)
+    expect(document.activeElement).toBe(dialog)
+  })
+
+  it('moves focus onto an alert dialog the same way', () => {
+    const { dialog, field } = createDialogWithField()
+    dialog?.setAttribute('role', 'alertdialog')
+    field?.focus()
+
+    leaveTextField()
+
     expect(document.activeElement).toBe(dialog)
   })
 
@@ -69,6 +79,19 @@ describe('focusAndScrollTo', () => {
     expect(document.activeElement?.id).toBe('target')
   })
 
+  it('focuses the dialog itself when the element cannot take focus', () => {
+    const { dialog } = createDialogWithField()
+    dialog?.insertAdjacentHTML('beforeend', '<p id="target"></p>')
+    const target = document.getElementById('target')
+    // A browser won't focus a paragraph with no `tabIndex`, where happy-dom
+    // would
+    if (target) target.focus = () => undefined
+
+    dispatchAutoFocus(dialog, 'target')
+
+    expect(document.activeElement).toBe(dialog)
+  })
+
   it("leaves Radix's choice when the id is outside the dialog or missing", () => {
     for (const id of [
       // In the page, but not in this dialog
@@ -89,18 +112,34 @@ describe('focusAndScrollTo', () => {
   describe('with a scroll delay', () => {
     const SCROLL_DELAY_MS = 400
 
-    /** Opens a dialog on its target with the delay, spying on its scrolls. */
+    // Where the target sits in the box, and the box's top padding, which
+    // happy-dom leaves at 0 for want of layout.
+    const TARGET_OFFSET_PX = 500
+    const PADDING_TOP_PX = 24
+
+    /**
+     * Opens a dialog on its target with the delay, spying on its scrolls.
+     * The target sits `TARGET_OFFSET_PX` down the box.
+     */
     const createDelayedOpen = () => {
       vi.useFakeTimers()
       const { dialog } = createDialogWithField()
-      dialog?.insertAdjacentHTML(
+      if (!dialog) throw new Error('No dialog')
+      dialog.style.paddingTop = `${PADDING_TOP_PX}px`
+      dialog.insertAdjacentHTML(
         'beforeend',
         '<p id="target" tabindex="-1"></p>'
       )
+      const target = document.getElementById('target')
+      if (!target) throw new Error('No target')
+      Object.defineProperties(target, {
+        offsetTop: { value: TARGET_OFFSET_PX },
+        offsetParent: { value: dialog },
+      })
       const scrollTo = vi.fn()
-      if (dialog) dialog.scrollTo = scrollTo
+      dialog.scrollTo = scrollTo
       dispatchAutoFocus(dialog, 'target', { scrollDelayMs: SCROLL_DELAY_MS })
-      return { scrollTo }
+      return { dialog, scrollTo }
     }
 
     it('focuses straight away and glides there once the delay is up', () => {
@@ -113,20 +152,34 @@ describe('focusAndScrollTo', () => {
       expect(scrollTo).not.toHaveBeenCalled()
 
       vi.advanceTimersByTime(1)
-      expect(scrollTo).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: 'smooth' })
-      )
+      expect(scrollTo).toHaveBeenCalledWith({
+        // The target's offset, less the padding left above it
+        top: TARGET_OFFSET_PX - PADDING_TOP_PX,
+        behavior: 'smooth',
+      })
+    })
+
+    it('stays put once the user moves around the dialog first', () => {
+      mockMatchMedia(() => false)
+      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        const { dialog, scrollTo } = createDelayedOpen()
+
+        dialog.dispatchEvent(new Event(type))
+        vi.advanceTimersByTime(SCROLL_DELAY_MS)
+
+        expect(scrollTo, type).not.toHaveBeenCalled()
+      }
     })
 
     it('jumps instead for a user who prefers reduced motion', () => {
       mockMatchMedia((query) => query.includes('prefers-reduced-motion'))
-      const { scrollTo } = createDelayedOpen()
+
+      const { dialog, scrollTo } = createDelayedOpen()
 
       vi.advanceTimersByTime(SCROLL_DELAY_MS)
 
-      expect(scrollTo).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: 'instant' })
-      )
+      expect(scrollTo).not.toHaveBeenCalled()
+      expect(dialog.scrollTop).toBe(TARGET_OFFSET_PX - PADDING_TOP_PX)
     })
   })
 })

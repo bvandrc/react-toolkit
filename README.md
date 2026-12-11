@@ -68,7 +68,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useTooltipFocusOpen` | `useFocusVisibleOpen` fitted to a Radix tooltip, replacing Radix's own focus open, which a scrolled-to trigger loses. Takes the tooltip's other open state, like `usePressToggle`'s. |
 | `blurFocusedTextInput` | Blurs the focused text field, closing the on-screen keyboard. |
 | `focusDialogItself` | Focuses a dialog's own box as it opens, rather than its first control. Fits Radix's `onOpenAutoFocus`. |
-| `focusAndScrollTo` | Opens a dialog focused on the element with an id, scrolled to the top of the box, right away or gliding there after a delay. Fits Radix's `onOpenAutoFocus`; the element needs a `tabIndex`. |
+| `focusAndScrollTo` | Opens a dialog focused on the element with an id, scrolled to the top of the box, right away or gliding there after a delay. Fits Radix's `onOpenAutoFocus`; the element needs a `tabIndex`, and the content must be the box that scrolls. |
 | `leaveTextField` | Moves focus from a focused text field onto the dialog holding it, for an Escape meant to leave the field rather than close the dialog. |
 
 ### Press and Toggle
