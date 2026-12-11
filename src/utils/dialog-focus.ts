@@ -4,7 +4,7 @@
  */
 
 import { blurFocusedTextInput } from './input'
-import { prefersReducedMotion } from './layout-internal'
+import { prefersReducedMotion, toPx } from './layout-internal'
 
 /**
  * Focuses a Radix dialog's own box as it opens, rather than whatever Radix
@@ -45,7 +45,7 @@ export const focusAndScrollTo =
     const scrollTop =
       getOffsetWithin(target, content) -
       // Leaves the box's own top padding above the element.
-      Number.parseFloat(getComputedStyle(content).paddingTop || '0')
+      toPx(getComputedStyle(content).paddingTop)
 
     if (scrollDelayMs === undefined) {
       content.scrollTop = scrollTop

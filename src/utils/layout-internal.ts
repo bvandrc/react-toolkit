@@ -4,6 +4,12 @@
  */
 
 /**
+ * A computed CSS length's px value, or 0 for one that isn't a number, like
+ * `auto` or the empty value a DOM that doesn't lay out leaves.
+ */
+export const toPx = (value: string) => Number.parseFloat(value) || 0
+
+/**
  * Whether a smooth scroll should jump instead: the user asks for less motion,
  * or the DOM can't say, like jsdom, which has no `matchMedia`.
  */

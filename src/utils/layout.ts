@@ -3,7 +3,7 @@
  * them puts them.
  */
 
-import { isOnFixedLayer } from './layout-internal'
+import { isOnFixedLayer, toPx } from './layout-internal'
 
 /** An x and y pair, in px. */
 export interface Point {
@@ -47,7 +47,7 @@ const toScrollPaddingPx = (value: string, scrollportHeight: number) => {
   // So is a `calc()` mixing a percentage and a length, which the browser
   // keeps unresolved; a plain length or percentage, as Tailwind's
   // `scroll-pt-*` gives, comes through.
-  const length = Number.parseFloat(value) || 0
+  const length = toPx(value)
   return value.endsWith('%') ? (length / 100) * scrollportHeight : length
 }
 
@@ -152,11 +152,7 @@ export const getRoomAround = (el: Element) => {
 /** How tall `el`'s content is, inside its padding and border. */
 export const getContentHeight = (el: HTMLElement) => {
   const { paddingTop, paddingBottom } = getComputedStyle(el)
-  // A DOM that doesn't lay out may leave it empty, which is no padding.
-  const padding =
-    (Number.parseFloat(paddingTop) || 0) +
-    (Number.parseFloat(paddingBottom) || 0)
-  return el.clientHeight - padding
+  return el.clientHeight - toPx(paddingTop) - toPx(paddingBottom)
 }
 
 /**
