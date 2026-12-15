@@ -86,21 +86,6 @@ export const isTextEntry = (element: Element | null): element is HTMLElement =>
   (element instanceof HTMLElement && element.isContentEditable)
 
 /**
- * Whether a `focusout` sends the on-screen keyboard away: focus leaves a text
- * field for something that takes no typing, or for nothing.
- *
- * Known as focus leaves, well before the visual viewport reports the keyboard
- * gone at the end of its slide.
- */
-export const isKeyboardClosing = ({
-  target,
-  relatedTarget,
-}: Pick<FocusEvent, 'target' | 'relatedTarget'>) =>
-  target instanceof Element &&
-  isTextEntry(target) &&
-  !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
-
-/**
  * Blurs the focused text input, textarea, or contenteditable element, if any.
  *
  * Returns whether it blurred one, so a caller can let that be all a key does.

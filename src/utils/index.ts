@@ -4,6 +4,7 @@
 export * from './device'
 export * from './focus-scroll'
 export * from './input'
+export * from './input-internal'
 export * from './layout'
 export * from './layout-internal'
 export * from './scroll-timing'
