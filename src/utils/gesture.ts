@@ -1,13 +1,17 @@
 /**
- * @fileoverview Gesture helpers for the package's own code, which more than
- * one module needs; not exported from the package.
+ * @fileoverview Helpers for telling a press apart from a drag: how far a
+ * pointer may move and still be pressing, and whether it has.
  */
 
 import type { RequireAtLeastOne } from 'type-fest'
 
 import type { Point } from './layout'
 
-/** How far a finger can move and still be tapping or holding, rather than dragging. */
+/**
+ * How far a finger can move, in px, and still be tapping or holding rather
+ * than dragging. What the package's own gestures allow, so a consumer's can
+ * match them.
+ */
 export const TAP_MAX_MOVE_PX = 10
 
 /**
@@ -19,7 +23,15 @@ export const TAP_MAX_MOVE_PX = 10
  */
 export type MoveThreshold = number | RequireAtLeastOne<Point>
 
-/** Whether a pointer that went down at `from` and is now at `to` has moved further than `threshold` allows. */
+/**
+ * Whether a pointer that went down at `from` and is now at `to` has moved
+ * further than `threshold` allows, turning a press into a drag.
+ *
+ * @example
+ * ```ts
+ * if (hasMovedPast(start, clientPointOf(event), TAP_MAX_MOVE_PX)) cancelTap()
+ * ```
+ */
 export const hasMovedPast = (
   from: Point,
   to: Point,

@@ -10,7 +10,7 @@ import { useEventListener } from 'usehooks-ts'
 import { useScrollIntoView } from './useScrollIntoView'
 import { useVisualViewportListener } from './useVisualViewportListener'
 import { clientPointOf, isInView, isTextEntry, type Point } from './utils'
-import { hasMovedPast, TAP_MAX_MOVE_PX } from './utils/gesture-internal'
+import { hasMovedPast, TAP_MAX_MOVE_PX } from './utils/gesture'
 
 /** Undoes what pinning set on `el`. */
 const unpin = (el: HTMLElement) => {
