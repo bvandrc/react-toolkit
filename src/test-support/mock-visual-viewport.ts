@@ -10,14 +10,16 @@ import { vi } from 'vitest'
 export interface MockVisualViewportState {
   offsetTop: number
   height: number
+  /** Pinch zoom, where 2 is zoomed in to twice the size. */
+  scale: number
 }
 
 /**
  * Stubs `window.visualViewport` with `initial`, returning `change`, which
  * updates it and fires `eventName` the way the browser would.
  *
- * Starts as the whole window with no keyboard open: `offsetTop` 0, and
- * `height` the window's.
+ * Starts as the whole window with no keyboard open and no zoom: `offsetTop`
+ * 0, `height` the window's, and `scale` 1.
  *
  * @example
  * ```ts
@@ -34,6 +36,7 @@ export const mockVisualViewport = (
   const viewport = Object.assign(new EventTarget(), {
     offsetTop: 0,
     height: window.innerHeight,
+    scale: 1,
     ...initial,
   })
   vi.stubGlobal('visualViewport', viewport)
