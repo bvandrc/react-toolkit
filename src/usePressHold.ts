@@ -10,7 +10,7 @@ import { useRef, useState } from 'react'
 import { useTimer } from './useTimer'
 import { clientPointOf, type Point } from './utils'
 import {
-  hasMovedPast,
+  exceedsMoveThreshold,
   type MoveThreshold,
   TAP_MAX_MOVE_PX,
 } from './utils/gesture'
@@ -130,7 +130,7 @@ export const usePressHold = ({
     // No origin means no press is down, so there is nothing to cancel.
     if (!origin || !point) return
 
-    if (hasMovedPast(origin, point, moveThreshold)) cancel()
+    if (exceedsMoveThreshold(origin, point, moveThreshold)) cancel()
   }
 
   return {

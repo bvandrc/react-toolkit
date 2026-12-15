@@ -29,10 +29,10 @@ export type MoveThreshold = number | RequireAtLeastOne<Point>
  *
  * @example
  * ```ts
- * if (hasMovedPast(start, clientPointOf(event), TAP_MAX_MOVE_PX)) cancelTap()
+ * if (exceedsMoveThreshold(start, clientPointOf(event), TAP_MAX_MOVE_PX)) cancelTap()
  * ```
  */
-export const hasMovedPast = (
+export const exceedsMoveThreshold = (
   from: Point,
   to: Point,
   threshold: MoveThreshold

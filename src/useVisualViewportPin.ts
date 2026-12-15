@@ -16,7 +16,7 @@ import {
   isTextEntry,
   type Point,
 } from './utils'
-import { hasMovedPast, TAP_MAX_MOVE_PX } from './utils/gesture'
+import { exceedsMoveThreshold, TAP_MAX_MOVE_PX } from './utils/gesture'
 
 /** Undoes what pinning set on `el`. */
 const unpin = (el: HTMLElement) => {
@@ -132,7 +132,7 @@ export const useVisualViewportPin = (
       const point = clientPointOf(e)
       if (
         tapStart &&
-        (!point || hasMovedPast(tapStart, point, TAP_MAX_MOVE_PX))
+        (!point || exceedsMoveThreshold(tapStart, point, TAP_MAX_MOVE_PX))
       )
         tapStart = null
     }
