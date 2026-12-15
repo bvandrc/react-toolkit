@@ -11,12 +11,6 @@ export interface ClientPoint {
   clientY: number
 }
 
-/** Where a touch from `touchAndMove` goes down, unless it says otherwise. */
-const TOUCH_ORIGIN = {
-  clientX: 50,
-  clientY: 300,
-} as const satisfies ClientPoint
-
 /** A touch event's init with one finger at `point`. */
 export const buildTouchAt = (point: ClientPoint) => ({ touches: [point] })
 
@@ -24,7 +18,7 @@ export const buildTouchAt = (point: ClientPoint) => ({ touches: [point] })
 export const touchAndMove = (
   target: Element,
   distance: number,
-  from: ClientPoint = TOUCH_ORIGIN
+  from: ClientPoint = { clientX: 50, clientY: 300 }
 ) => {
   fireEvent.touchStart(target, buildTouchAt(from))
   fireEvent.touchMove(
