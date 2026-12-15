@@ -2,13 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { objectEntries } from 'ts-extras'
 
 import { usePressHold } from '../usePressHold'
+import { buildTouchAt, type ClientPoint } from './touch-events'
 
 /** Long enough that any press still down has become a hold. */
 const PAST_THE_HOLD_MS = 1000
 /** Short of it, so a press this old is still building. */
 const MID_PRESS_MS = PAST_THE_HOLD_MS - 600
-
-type ClientPoint = { clientX: number; clientY: number }
 
 /** Where every press in these cases starts. */
 const ORIGIN = { clientX: 50, clientY: 100 } as const satisfies ClientPoint
@@ -74,8 +73,6 @@ describe('usePressHold', () => {
       getIsHolding,
     }
   }
-
-  const buildTouchAt = (point: ClientPoint) => ({ touches: [point] })
 
   /** Lets time pass, with whatever a fired timer rendered flushed. */
   const advanceBy = (ms: number) => act(() => void vi.advanceTimersByTime(ms))

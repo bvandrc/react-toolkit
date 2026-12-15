@@ -10,9 +10,7 @@ import { useEventListener } from 'usehooks-ts'
 import { useScrollIntoView } from './useScrollIntoView'
 import { useVisualViewportListener } from './useVisualViewportListener'
 import { clientPointOf, isInView, isTextEntry, type Point } from './utils'
-
-/** How far a finger can move and still be tapping, rather than dragging. */
-const TAP_MAX_DISTANCE_PX = 10
+import { hasMovedPast, TAP_MAX_MOVE_PX } from './utils/gesture-internal'
 
 /** Undoes what pinning set on `el`. */
 const unpin = (el: HTMLElement) => {
@@ -134,9 +132,7 @@ export const useVisualViewportPin = (
       const point = clientPointOf(e)
       if (
         tapStart &&
-        (!point ||
-          Math.hypot(point.x - tapStart.x, point.y - tapStart.y) >
-            TAP_MAX_DISTANCE_PX)
+        (!point || hasMovedPast(tapStart, point, TAP_MAX_MOVE_PX))
       )
         tapStart = null
     }

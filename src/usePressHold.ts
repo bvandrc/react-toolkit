@@ -6,27 +6,16 @@
  */
 
 import { useRef, useState } from 'react'
-import type { RequireAtLeastOne } from 'type-fest'
 
 import { useTimer } from './useTimer'
 import { clientPointOf, type Point } from './utils'
+import {
+  hasMovedPast,
+  type MoveThreshold,
+  TAP_MAX_MOVE_PX,
+} from './utils/gesture-internal'
 
 type PressEvent = React.MouseEvent | React.TouchEvent
-
-/** How far a press may move before it stops being one. */
-type MoveThreshold = number | RequireAtLeastOne<Point>
-
-/** Whether the press has moved further than `moveThreshold` allows. */
-const hasMovedPast = (moved: Point, moveThreshold: MoveThreshold): boolean => {
-  if (typeof moveThreshold === 'number')
-    return Math.hypot(moved.x, moved.y) > moveThreshold
-
-  // An axis the caller left out is one it has no threshold for, so no movement
-  // along it ever spends one.
-  const { x = Number.POSITIVE_INFINITY, y = Number.POSITIVE_INFINITY } =
-    moveThreshold
-  return moved.x > x || moved.y > y
-}
 
 interface UsePressHoldOptions {
   /** Run once the press has been held for `holdDuration`. */
@@ -102,7 +91,7 @@ interface UsePressHold {
 export const usePressHold = ({
   onHold,
   holdDuration = 800,
-  moveThreshold = 10,
+  moveThreshold = TAP_MAX_MOVE_PX,
   ignoreSelector,
 }: UsePressHoldOptions): UsePressHold => {
   const [isHolding, setIsHolding] = useState(false)
@@ -141,11 +130,7 @@ export const usePressHold = ({
     // No origin means no press is down, so there is nothing to cancel.
     if (!origin || !point) return
 
-    const moved = {
-      x: Math.abs(point.x - origin.x),
-      y: Math.abs(point.y - origin.y),
-    }
-    if (hasMovedPast(moved, moveThreshold)) cancel()
+    if (hasMovedPast(origin, point, moveThreshold)) cancel()
   }
 
   return {
