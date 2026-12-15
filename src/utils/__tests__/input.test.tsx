@@ -5,6 +5,7 @@ import {
   clickOnActivationKey,
   clientPointOf,
   isComposing,
+  isKeyboardClosing,
   isPrimaryPress,
   isTextEntry,
   nativeActivationKeys,
@@ -158,6 +159,36 @@ describe('isTextEntry', () => {
       // Attached, since contenteditable only counts in the document.
       document.body.append(element)
       expect(isTextEntry(element), html).toBe(expected)
+    }
+  })
+})
+
+describe('isKeyboardClosing', () => {
+  const INPUT = buildElement('<input />')
+  const TEXTAREA = buildElement('<textarea></textarea>')
+  const BUTTON = buildElement('<button>Save</button>')
+
+  it('is true when focus leaves a text field for something that takes no typing', () => {
+    for (const relatedTarget of [
+      BUTTON, // a control that takes no typing
+      null, // nothing, as a bare blur leaves it
+    ]) {
+      expect(
+        isKeyboardClosing({ target: INPUT, relatedTarget }),
+        String(relatedTarget)
+      ).toBe(true)
+    }
+  })
+
+  it('is false when focus moves between text fields, or leaves something that took no typing', () => {
+    for (const [target, relatedTarget] of [
+      [INPUT, TEXTAREA], // the keyboard stays up for the next field
+      [BUTTON, null], // no keyboard was up to go away
+    ]) {
+      expect(
+        isKeyboardClosing({ target, relatedTarget }),
+        `${target} -> ${relatedTarget}`
+      ).toBe(false)
     }
   })
 })

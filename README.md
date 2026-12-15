@@ -19,6 +19,7 @@ Requires React 18 or 19. ESM only, with types included. Each export's JSDoc, shi
 | `detectDevice` | Whether the page is running on iOS, Android, or desktop. |
 | `useVisualViewportPin` | Keeps a fixed, full-screen element, like a sheet, matched to the visual viewport, so it stays on screen while the on-screen keyboard is open or the page is zoomed, and keeps iOS from scrolling the page to a field tapped in it. |
 | `useVisualViewportListener` | Calls a handler on each visual viewport `resize` or `scroll` while mounted. |
+| `isKeyboardClosing` | Whether a `focusout` sends the on-screen keyboard away: focus leaves a text field for something that takes no typing. |
 <!-- Not really that important / useful compared to how much it takes to explain -->
 <!-- | `getBelowBreakpointQuery` | The media query `useIsMobile` matches for a breakpoint, stopping 1px short so it never overlaps a `min-width` style at the same width. | -->
 

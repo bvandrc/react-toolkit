@@ -9,7 +9,13 @@ import { useEventListener } from 'usehooks-ts'
 
 import { useScrollIntoView } from './useScrollIntoView'
 import { useVisualViewportListener } from './useVisualViewportListener'
-import { clientPointOf, isInView, isTextEntry, type Point } from './utils'
+import {
+  clientPointOf,
+  isInView,
+  isKeyboardClosing,
+  isTextEntry,
+  type Point,
+} from './utils'
 import { hasMovedPast, TAP_MAX_MOVE_PX } from './utils/gesture'
 
 /** Undoes what pinning set on `el`. */
@@ -26,12 +32,6 @@ const unpin = (el: HTMLElement) => {
  */
 const isTextInput = (target: EventTarget | null): target is HTMLInputElement =>
   target instanceof HTMLInputElement && isTextEntry(target)
-
-/** Whether a `focusout` sends the keyboard away: focus leaves typing for something that takes none. */
-const isLeavingTyping = ({ target, relatedTarget }: FocusEvent) =>
-  target instanceof Element &&
-  isTextEntry(target) &&
-  !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
 
 /**
  * Give the returned callback ref to a `fixed inset-0` element. While
@@ -151,7 +151,7 @@ export const useVisualViewportPin = (
     }
     const onFocusOut = (e: FocusEvent) => {
       const el = ref.current
-      if (!(el && isLeavingTyping(e) && el.contains(e.target as Node))) return
+      if (!(el && isKeyboardClosing(e) && el.contains(e.target as Node))) return
       isKeyboardLeavingRef.current = true
       el.style.height = ''
     }
