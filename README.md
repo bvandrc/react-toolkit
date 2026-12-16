@@ -93,7 +93,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `nativeActivationKeys` | The keys the browser already clicks an element on, such as Enter for a link and Space for a checkbox. |
 | `isTextEntry` | Whether an element takes typed text. |
 | `isLeavingTextEntry` | Whether a `focusout` moves focus off typing, sending an on-screen keyboard away before the viewport reports it gone. |
-| `isKeyboardInput` | Whether an element is an `<input>` typed into on the keyboard, rather than a textarea, contenteditable, or a date or time picker. |
+| `opensKeyboard` | Whether focusing an element brings up an on-screen keyboard: it takes typed text, and isn't a date or time picker. |
 | `isNode` | Whether an event's target is a DOM node, including one from another window or iframe, where `instanceof Node` is false. |
 | `isComposing` | Whether a keydown belongs to an IME composition, including Safari's misreported case. |
 | `isPrimaryPress` | Whether a pointer event is the first finger down or a left click. |

@@ -110,15 +110,15 @@ export const isLeavingTextEntry = ({
   !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
 
 /**
- * Whether `target` is an `<input>` typed into on the keyboard: not a textarea
- * or contenteditable, nor a date or time input, whose tap opens a picker.
+ * Whether focusing `target` brings up an on-screen keyboard: it takes typed
+ * text, and isn't a date or time input, whose tap opens a picker instead.
  */
-export const isKeyboardInput = (
+export const opensKeyboard = (
   target: EventTarget | null
-): target is HTMLInputElement =>
-  target instanceof HTMLInputElement &&
-  !NON_TEXT_INPUT_TYPES.has(target.type) &&
-  !PICKER_INPUT_TYPES.has(target.type)
+): target is HTMLElement =>
+  target instanceof Element &&
+  isTextEntry(target) &&
+  !(target instanceof HTMLInputElement && PICKER_INPUT_TYPES.has(target.type))
 
 /**
  * Blurs the focused text input, textarea, or contenteditable element, if any.
