@@ -4,6 +4,7 @@
 
 import { isInView } from './layout'
 import { isOnFixedLayer } from './layout-internal'
+import { createListeners } from './listeners'
 import { SMOOTH_SCROLL_MAX_MS } from './scroll-timing'
 
 /** The nodes `node` sits inside, out to the document, counting a shadow root's host as one. */
@@ -53,10 +54,18 @@ export const onFocusScrollEnd = (
       ? pageMovesElement
       : target !== null && ancestors.has(target)
   let frame: number | undefined
-  const trackScroll = ({ target }: Event) => {
-    if (movesElement(target)) scrolling.add(target)
+  const finish = () => {
+    cancel()
+    callback()
   }
-  const endScroll = ({ target }: Event) => {
+  const timeout = setTimeout(finish, SMOOTH_SCROLL_MAX_MS)
+  // Captured, since a scroll container's `scroll` and `scrollend` don't bubble
+  // up to the window the way the page's own do.
+  const { listen, abort } = createListeners(window, { capture: true })
+  listen('scroll', ({ target }) => {
+    if (movesElement(target)) scrolling.add(target)
+  })
+  listen('scrollend', ({ target }) => {
     if (!movesElement(target)) return
     scrolling.delete(target)
     if (scrolling.size > 0) return
@@ -68,21 +77,11 @@ export const onFocusScrollEnd = (
         if (scrolling.size === 0) finish()
       })
     })
-  }
-  const finish = () => {
-    cancel()
-    callback()
-  }
-  const timeout = setTimeout(finish, SMOOTH_SCROLL_MAX_MS)
-  // Captured, since a scroll container's `scroll` and `scrollend` don't bubble
-  // up to the window the way the page's own do.
-  window.addEventListener('scroll', trackScroll, { capture: true })
-  window.addEventListener('scrollend', endScroll, { capture: true })
+  })
   const cancel = () => {
     clearTimeout(timeout)
     if (frame !== undefined) cancelAnimationFrame(frame)
-    window.removeEventListener('scroll', trackScroll, { capture: true })
-    window.removeEventListener('scrollend', endScroll, { capture: true })
+    abort()
   }
   return cancel
 }

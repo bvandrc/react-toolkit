@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useTimer } from './useTimer'
+import { createListeners } from './utils'
 
 /** How long after release a press that never clicks is taken to be over. */
 const NO_CLICK_TIMEOUT_MS = 500
@@ -60,35 +61,23 @@ export const useAfterPress = () => {
       waitingRef.current = undefined
       waiting?.()
     }
-    const onPointerDown = () => {
+    // Capture, so a handler that stops the event on its way down can't hide it.
+    const { listen, abort } = createListeners(document, { capture: true })
+    listen('pointerdown', () => {
       isPressingRef.current = true
       timer.clear()
-    }
-    const onPointerUp = () => {
+    })
+    listen('pointerup', () => {
       if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
-    }
+    })
+    listen('pointercancel', finish)
     // The next task, so the click has reached its target before anything moves.
-    const onClick = () => {
+    listen('click', () => {
       if (isPressingRef.current) timer.start(finish, 0)
-    }
-
-    // Capture, so a handler that stops the event on its way down can't hide it.
-    const listeners = [
-      ['pointerdown', onPointerDown],
-      ['pointerup', onPointerUp],
-      ['pointercancel', finish],
-      ['click', onClick],
-    ] as const
-    for (const [type, listener] of listeners) {
-      document.addEventListener(type, listener, true)
-    }
+    })
     // Unmounting drops a waiting call along with these, and `timer` clears its
     // own timeout.
-    return () => {
-      for (const [type, listener] of listeners) {
-        document.removeEventListener(type, listener, true)
-      }
-    }
+    return abort
   }, [timer])
 
   return useMemo(() => ({ run, cancel }), [run, cancel])
