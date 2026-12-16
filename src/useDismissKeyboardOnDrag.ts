@@ -32,14 +32,19 @@ export const useDismissKeyboardOnDrag = (
   enabled: boolean
 ) => {
   useEffect(() => {
-    const el = ref.current
-    if (!(enabled && el)) return
+    if (!enabled) return
 
-    const { abort } = trackTap(el, {
+    // Watched on the document, with the element read as each drag starts,
+    // since a portal (Radix's included) can attach it after this effect runs.
+    const { abort } = trackTap(document, {
+      capture: true,
       onDrag: (e) => {
+        const el = ref.current
         const field = document.activeElement
-        if (!(isTextEntry(field) && el.contains(field))) return
-        if (e.target instanceof Node && field.contains(e.target)) return
+        if (!(el && isTextEntry(field) && el.contains(field))) return
+        const { target } = e
+        if (!(target instanceof Node && el.contains(target))) return
+        if (field.contains(target)) return
         blurFocusedTextInput(el)
       },
     })
