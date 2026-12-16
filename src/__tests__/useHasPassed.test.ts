@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 
 import { useHasPassed } from '../useHasPassed'
+import { advanceTimersBy } from './timers'
 
 const NOW = new Date('2026-10-01T12:00:00Z')
 const MINUTE_MS = 60_000
@@ -54,10 +55,10 @@ describe('useHasPassed', () => {
   it('turns true at the moment the date passes, and not before', () => {
     const { result } = renderHasPassed(buildDateFromNow(30 * MINUTE_MS))
 
-    act(() => vi.advanceTimersByTime(30 * 60_000 - 1))
+    advanceTimersBy(30 * 60_000 - 1)
     expect(result.current).toBe(false)
 
-    act(() => vi.advanceTimersByTime(1))
+    advanceTimersBy(1)
     expect(result.current).toBe(true)
   })
 
@@ -75,13 +76,13 @@ describe('useHasPassed', () => {
     // steps, as a browser would: one long advance renders once, at the end,
     // and would miss a timer that keeps firing.
     for (let day = 1; day < 40; day++) {
-      act(() => vi.advanceTimersByTime(DAY_MS))
+      advanceTimersBy(DAY_MS)
     }
     expect(result.current).toBe(false)
     // The one step that ends at ~24.8 days.
     expect(onRender).toHaveBeenCalledTimes(1)
 
-    act(() => vi.advanceTimersByTime(DAY_MS))
+    advanceTimersBy(DAY_MS)
     expect(result.current).toBe(true)
   })
 
@@ -92,7 +93,7 @@ describe('useHasPassed', () => {
     changeDate(buildDateFromNow(5 * MINUTE_MS))
     expect(result.current).toBe(false)
 
-    act(() => vi.advanceTimersByTime(5 * 60_000))
+    advanceTimersBy(5 * 60_000)
     expect(result.current).toBe(true)
   })
 })

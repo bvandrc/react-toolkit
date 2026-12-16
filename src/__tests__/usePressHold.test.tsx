@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { objectEntries } from 'ts-extras'
 
 import { usePressHold } from '../usePressHold'
+import { advanceTimersBy } from './timers'
 import { buildTouchAt, type ClientPoint } from './touch-events'
 
 /** Long enough that any press still down has become a hold. */
@@ -74,9 +75,6 @@ describe('usePressHold', () => {
     }
   }
 
-  /** Lets time pass, with whatever a fired timer rendered flushed. */
-  const advanceBy = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
-
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
   })
@@ -88,7 +86,7 @@ describe('usePressHold', () => {
     expect(getIsHolding()).toBe(true)
     expect(onHold, 'nothing fires on the press alone').not.toHaveBeenCalled()
 
-    advanceBy(PAST_THE_HOLD_MS)
+    advanceTimersBy(PAST_THE_HOLD_MS)
 
     expect(onHold).toHaveBeenCalledOnce()
     // The gesture is spent, so the held styling comes off rather than staying under whatever the hold opened.
@@ -105,7 +103,7 @@ describe('usePressHold', () => {
     )
     expect(getIsHolding()).toBe(true)
 
-    advanceBy(PAST_THE_HOLD_MS)
+    advanceTimersBy(PAST_THE_HOLD_MS)
 
     expect(onHold).toHaveBeenCalledOnce()
     // The gesture is spent, so the held styling comes off rather than staying under whatever the hold opened.
@@ -124,7 +122,7 @@ describe('usePressHold', () => {
       fireEvent.touchMove(target, buildTouchAt(pointPastThreshold))
       expect(getIsHolding(), direction).toBe(false)
 
-      advanceBy(PAST_THE_HOLD_MS)
+      advanceTimersBy(PAST_THE_HOLD_MS)
 
       expect(getIsHolding(), direction).toBe(false)
       expect(onHold, direction).not.toHaveBeenCalled()
@@ -154,7 +152,7 @@ describe('usePressHold', () => {
         fireEvent.touchMove(target, buildTouchAt(point))
         expect(getIsHolding(), `${bounded}: ${outcome}`).toBe(shouldHold)
 
-        advanceBy(PAST_THE_HOLD_MS)
+        advanceTimersBy(PAST_THE_HOLD_MS)
 
         expect(
           pressOnHold,
@@ -190,7 +188,7 @@ describe('usePressHold', () => {
       fireEvent.touchMove(target, buildTouchAt(DRAGGED_DIAGONALLY))
       expect(getIsHolding(), form).toBe(shouldHold)
 
-      advanceBy(PAST_THE_HOLD_MS)
+      advanceTimersBy(PAST_THE_HOLD_MS)
 
       expect(formOnHold, form).toHaveBeenCalledTimes(shouldHold ? 1 : 0)
       expect(getIsHolding(), form).toBe(false)
@@ -210,12 +208,12 @@ describe('usePressHold', () => {
       const { target, getIsHolding } = renderPressHold()
 
       fireEvent.mouseDown(target, ORIGIN)
-      advanceBy(MID_PRESS_MS)
+      advanceTimersBy(MID_PRESS_MS)
       endPress(target)
 
       expect(getIsHolding(), ending).toBe(false)
 
-      advanceBy(PAST_THE_HOLD_MS)
+      advanceTimersBy(PAST_THE_HOLD_MS)
 
       expect(getIsHolding(), ending).toBe(false)
       expect(onHold, ending).not.toHaveBeenCalled()
@@ -242,7 +240,7 @@ describe('usePressHold', () => {
 
     expect(getIsHolding(), 'the element never looks held').toBe(false)
 
-    advanceBy(PAST_THE_HOLD_MS)
+    advanceTimersBy(PAST_THE_HOLD_MS)
 
     expect(getIsHolding()).toBe(false)
     expect(onHold).not.toHaveBeenCalled()
@@ -253,7 +251,7 @@ describe('usePressHold', () => {
 
     fireEvent.mouseDown(target, ORIGIN)
     unmount()
-    advanceBy(PAST_THE_HOLD_MS)
+    advanceTimersBy(PAST_THE_HOLD_MS)
 
     expect(
       onHold,
