@@ -12,7 +12,7 @@ import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   clientPointOf,
   isInView,
-  isKeyboardClosing,
+  isLeavingTextEntry,
   isTextEntry,
   type Point,
 } from './utils'
@@ -151,7 +151,8 @@ export const useVisualViewportPin = (
     }
     const onFocusOut = (e: FocusEvent) => {
       const el = ref.current
-      if (!(el && isKeyboardClosing(e) && el.contains(e.target as Node))) return
+      if (!(el && isLeavingTextEntry(e) && el.contains(e.target as Node)))
+        return
       isKeyboardLeavingRef.current = true
       el.style.height = ''
     }
