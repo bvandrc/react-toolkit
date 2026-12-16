@@ -117,7 +117,7 @@ export const isKeyboardInput = (
   target: EventTarget | null
 ): target is HTMLInputElement =>
   target instanceof HTMLInputElement &&
-  isTextEntry(target) &&
+  !NON_TEXT_INPUT_TYPES.has(target.type) &&
   !PICKER_INPUT_TYPES.has(target.type)
 
 /**
