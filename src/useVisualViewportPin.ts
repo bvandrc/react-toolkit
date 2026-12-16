@@ -10,14 +10,12 @@ import { useEventListener } from 'usehooks-ts'
 import { useScrollIntoView } from './useScrollIntoView'
 import { useVisualViewportListener } from './useVisualViewportListener'
 import {
-  clientPointOf,
   createListeners,
   isInView,
   isLeavingTextEntry,
   isTextEntry,
-  type Point,
+  trackTap,
 } from './utils'
-import { exceedsMoveThreshold, TAP_MAX_MOVE_PX } from './utils/gesture'
 
 /** Undoes what pinning set on `el`. */
 const unpin = (el: HTMLElement) => {
@@ -124,31 +122,16 @@ export const useVisualViewportPin = (
     if (!enabled) return
     reposition()
 
-    let tapStart: Point | null = null
-
     // Capture throughout, so these run before a field's own handlers: a blur
     // handler sees the element at its full height already.
-    const watching = createListeners(document, { capture: true, passive: true })
-    watching.listen('touchstart', (e) => {
-      // A second finger is a pinch, never a tap.
-      tapStart = e.touches.length === 1 ? clientPointOf(e) : null
-    })
-    watching.listen('touchmove', (e) => {
-      const point = clientPointOf(e)
-      if (
-        tapStart &&
-        (!point || exceedsMoveThreshold(tapStart, point, TAP_MAX_MOVE_PX))
-      )
-        tapStart = null
-    })
-
+    const tap = trackTap(document, { capture: true })
     // Not passive: it cancels the tap's own focusing.
-    const acting = createListeners(document, { capture: true })
-    acting.listen('touchend', (e) => {
-      const wasTap = tapStart !== null
-      tapStart = null
+    const { listen, abort } = createListeners(document, { capture: true })
+    listen('touchend', (e) => {
       const { target } = e
-      if (!(wasTap && isTextInput(target) && ref.current?.contains(target)))
+      if (
+        !(tap.isTap() && isTextInput(target) && ref.current?.contains(target))
+      )
         return
       // Already focused, a tap only moves the caret, which scrolls nothing.
       if (target === document.activeElement) return
@@ -157,7 +140,7 @@ export const useVisualViewportPin = (
       e.preventDefault()
       target.focus({ preventScroll: true })
     })
-    acting.listen('focusout', (e) => {
+    listen('focusout', (e) => {
       const el = ref.current
       if (!(el && isLeavingTextEntry(e) && el.contains(e.target as Node)))
         return
@@ -166,8 +149,8 @@ export const useVisualViewportPin = (
     })
 
     return () => {
-      watching.abort()
-      acting.abort()
+      tap.abort()
+      abort()
       isKeyboardLeavingRef.current = false
       if (ref.current) unpin(ref.current)
     }
