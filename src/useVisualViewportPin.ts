@@ -11,6 +11,7 @@ import { useScrollIntoView } from './useScrollIntoView'
 import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   clientPointOf,
+  createListeners,
   isInView,
   isLeavingTextEntry,
   isTextEntry,
@@ -159,25 +160,17 @@ export const useVisualViewportPin = (
 
     // Capture, so it runs before a field's own handlers: a blur handler sees
     // the element at its full height already.
-    document.addEventListener('touchstart', onTouchStart, {
-      capture: true,
-      passive: true,
-    })
-    document.addEventListener('touchmove', onTouchMove, {
-      capture: true,
-      passive: true,
-    })
+    const watching = createListeners(document, { capture: true, passive: true })
+    watching.listen('touchstart', onTouchStart)
+    watching.listen('touchmove', onTouchMove)
     // Not passive: it cancels the tap's own focusing.
-    document.addEventListener('touchend', onTouchEnd, { capture: true })
-    document.addEventListener('focusout', onFocusOut, { capture: true })
+    const acting = createListeners(document, { capture: true })
+    acting.listen('touchend', onTouchEnd)
+    acting.listen('focusout', onFocusOut)
 
     return () => {
-      document.removeEventListener('touchstart', onTouchStart, {
-        capture: true,
-      })
-      document.removeEventListener('touchmove', onTouchMove, { capture: true })
-      document.removeEventListener('touchend', onTouchEnd, { capture: true })
-      document.removeEventListener('focusout', onFocusOut, { capture: true })
+      watching.abort()
+      acting.abort()
       isKeyboardLeavingRef.current = false
       if (ref.current) unpin(ref.current)
     }
