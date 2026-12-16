@@ -99,6 +99,7 @@ export const isLeavingTextEntry = ({
   target instanceof Element &&
   isTextEntry(target) &&
   !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
+
 /**
  * Blurs the focused text input, textarea, or contenteditable element, if any.
  *
