@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { render, screen } from '@testing-library/react'
 
-import { mockFonts, mockResizeObserver } from '@/test-support'
+import { mockDocumentFonts, mockResizeObserver } from '@/test-support'
 import { useCollapseToFit } from '../useCollapseToFit'
 
 const T_IDS = { ROW: 'row' } as const
@@ -107,7 +107,7 @@ describe('useCollapseToFit', () => {
   })
 
   it('measures again once a font loads, which changes how wide the full form runs', () => {
-    const loadFont = mockFonts()
+    const loadFont = mockDocumentFonts()
     render(<CollapsingRow />)
 
     layout.fullWidth = 500
