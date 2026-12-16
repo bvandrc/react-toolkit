@@ -52,6 +52,7 @@
     "__c0": "====================[ Build & Development ]======================",
     "prepublishOnly": "pnpm run check && pnpm run test && pnpm run build",
     "build": "tsdown",
+    "prepare": "tsdown",
     "__c1": "====================[ Linting & Type Checking ]==================",
     "check": "pnpm run ts:check && pnpm run lint",
     "format": "biome check . --fix",
