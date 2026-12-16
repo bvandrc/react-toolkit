@@ -3,7 +3,7 @@
 
 export * from './gesture-events'
 export * from './install-tab-apis'
-export * from './mock-fonts'
+export * from './mock-document-fonts'
 export * from './mock-media-queries'
 export * from './mock-resize-observer'
 export * from './mock-scroll-layout'

@@ -13,14 +13,14 @@ import { onTestFinished } from 'vitest'
  *
  * @example
  * ```ts
- * const loadFont = mockFonts()
+ * const loadFont = mockDocumentFonts()
  * render(<Title />)
  *
  * // Runs in `act` itself.
  * loadFont()
  * ```
  */
-export const mockFonts = () => {
+export const mockDocumentFonts = () => {
   const fonts = new EventTarget()
   Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
   onTestFinished(() => {
