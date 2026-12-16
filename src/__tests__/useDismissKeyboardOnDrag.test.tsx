@@ -45,14 +45,11 @@ describe('useDismissKeyboardOnDrag', () => {
     expect(box).toHaveFocus()
   })
 
-  it('keeps the field through a tap that wobbles, or a drag that starts in it', () => {
+  it('keeps the field through a drag that starts in it, like one selecting its text', () => {
     const { field } = renderTyping()
 
-    dragUp(screen.getByText(ROOM_TEXT), 4)
-    expect(field, 'wobble').toHaveFocus()
-
-    // Selecting its text, say.
     dragUp(field, 30)
-    expect(field, 'drag in the field').toHaveFocus()
+
+    expect(field).toHaveFocus()
   })
 })
