@@ -1,6 +1,7 @@
 /**
- * @fileoverview Touch, wheel, and pointer gestures for gesture hooks' tests;
- * not shipped.
+ * @fileoverview Test helpers that fire touch, wheel, and pointer gestures at
+ * an element, for code that handles them, like `usePressHold` or
+ * `useZoomPanGestures`.
  */
 
 import { createEvent, fireEvent } from '@testing-library/react'

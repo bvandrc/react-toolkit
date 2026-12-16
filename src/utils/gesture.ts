@@ -1,7 +1,6 @@
 /**
- * @fileoverview Helpers for telling a press apart from a drag, for the
- * package's own gestures: how far a pointer may move and still be pressing,
- * and whether it has. Not exported from the package.
+ * @fileoverview Helpers for telling a press apart from a drag: how far a
+ * pointer may move and still be pressing, and whether it has.
  */
 
 import { isNotNil } from 'es-toolkit'
@@ -11,7 +10,8 @@ import type { Point } from './layout'
 
 /**
  * How far a finger can move, in px, and still be tapping or holding rather
- * than dragging. What the package's own gestures allow.
+ * than dragging. What the package's own gestures allow, so a consumer's can
+ * match them.
  */
 export const TAP_MAX_MOVE_PX = 10
 

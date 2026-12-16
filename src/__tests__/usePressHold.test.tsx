@@ -1,12 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { objectEntries } from 'ts-extras'
 
-import {
-  advanceTimersBy,
-  buildTouchAt,
-  type ClientPoint,
-  touchAndMove,
-} from '@/test-support/internal'
+import { buildTouchAt, type ClientPoint, touchAndMove } from '@/test-support'
+import { advanceTimersBy } from '@/test-support/internal'
 import { usePressHold } from '../usePressHold'
 
 /** Long enough that any press still down has become a hold. */

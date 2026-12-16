@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { render, renderHook, screen } from '@testing-library/react'
 
-import { dragPointer, pinchTrackpad, turnWheel } from '@/test-support/internal'
+import { dragPointer, pinchTrackpad, turnWheel } from '@/test-support'
 import { useZoomPanGestures, type ZoomPanGestures } from '../useZoomPanGestures'
 
 const T_IDS = { TARGET: 'target' } as const

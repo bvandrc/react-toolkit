@@ -13,7 +13,7 @@ import {
   exceedsMoveThreshold,
   type MoveThreshold,
   TAP_MAX_MOVE_PX,
-} from './utils/gesture-internal'
+} from './utils/gesture'
 
 type PressEvent = React.MouseEvent | React.TouchEvent
 
