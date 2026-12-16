@@ -17,8 +17,7 @@ type EventMapOf<T extends EventTarget> = T extends Window
           : Record<string, Event>
 
 /**
- * Adds listeners to `target`, the document by default, that all come off with
- * one `abort()`.
+ * Adds listeners to `target` that all come off with one `abort()`.
  *
  * `listen` adds one with `options`. `signal` lets a listener on another target
  * come off with them.
@@ -33,10 +32,8 @@ type EventMapOf<T extends EventTarget> = T extends Window
  * }, [])
  * ```
  */
-export const createListeners = <T extends EventTarget = Document>(
-  // Cast, since TS can't see that `T` is only left to its `Document` default
-  // when no target is passed.
-  target: T = document as unknown as T,
+export const createListeners = <T extends EventTarget>(
+  target: T,
   options?: Omit<AddEventListenerOptions, 'signal'>
 ) => {
   const controller = new AbortController()

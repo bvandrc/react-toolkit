@@ -20,7 +20,7 @@ import { createListeners } from './listeners-internal'
  * ```
  */
 export const onAppLeave = (callback: () => void) => {
-  const { listen, signal, abort } = createListeners()
+  const { listen, signal, abort } = createListeners(document)
   listen('visibilitychange', () => {
     if (document.visibilityState === 'hidden') callback()
   })
