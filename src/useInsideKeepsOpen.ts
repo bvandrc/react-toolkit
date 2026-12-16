@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 
-import { isNode } from './utils'
+import { createListeners, isNode } from './utils'
 
 /** What Radix passes `onInteractOutside`, `onPointerDownOutside`, and `onFocusOutside`. */
 export interface OutsideInteractionEvent {
@@ -46,16 +46,18 @@ export const useInsideKeepsOpen = (
   const wasPressInsideRef = useRef(false)
 
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
+    // Radix listens on the popover's own document, so a field in another window
+    // needs the same. Capture, so a press is noted before anything it lands on
+    // can act on it.
+    const { listen, abort } = createListeners(
+      insideRef.current?.ownerDocument ?? document,
+      { capture: true }
+    )
+    listen('pointerdown', ({ target }) => {
       wasPressInsideRef.current =
-        isNode(e.target) && !!insideRef.current?.contains(e.target)
-    }
-    // Radix listens on the popover's own document, so a field in another window needs the same.
-    const ownerDocument = insideRef.current?.ownerDocument ?? document
-    // Capture, so a press is noted before anything it lands on can act on it.
-    ownerDocument.addEventListener('pointerdown', onPointerDown, true)
-    return () =>
-      ownerDocument.removeEventListener('pointerdown', onPointerDown, true)
+        isNode(target) && !!insideRef.current?.contains(target)
+    })
+    return abort
   }, [insideRef])
 
   return useCallback(

@@ -6,7 +6,7 @@ Generic React hooks and helpers for UI behavior, such as press-and-hold, scrolli
 npm install @bvandrc/react-toolkit
 ```
 
-Requires React 18 or 19. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its options and edge cases; the tables below are an index.
+Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Firefox 86. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its options and edge cases; the tables below are an index.
 
 ## Hooks and Helpers
 
@@ -128,6 +128,7 @@ From `@bvandrc/react-toolkit/gestures`, with [`@use-gesture/react`](https://www.
 | --- | --- |
 | `shareFiles` | Opens the native share sheet with files, resolving to whether they were shared, cancelled, or need a fallback. |
 | `buildMailtoHref` | A `mailto:` link with its subject and body filled in. |
+| `createListeners` | Adds typed event listeners to one target that all come off with one `abort()`, for an effect's cleanup or an unsubscribe. |
 | `createRequiredContext` | A context and a hook that reads it, throwing outside its provider so there's no `null` check. |
 | `createDeviceId` | A per-install id in `localStorage`, which tabs opening at once agree on, with a setter to carry it across a `localStorage.clear()`. |
 | `TAILWIND_BREAKPOINTS` | Tailwind's default breakpoints in px. |
