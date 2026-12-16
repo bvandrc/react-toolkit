@@ -1,6 +1,7 @@
 import { act, render, renderHook } from '@testing-library/react'
 
 import { mockMatchMedia, mockScrollLayout } from '@/test-support'
+import { advanceTimersBy } from '@/test-support/internal'
 import { useScrollIntoView } from '../useScrollIntoView'
 
 const T_IDS = {
@@ -96,7 +97,7 @@ describe('useScrollIntoView', () => {
     // being managed for the length of the suppression window.
     expect(scrollParent.style.overflowAnchor).toBe('none')
 
-    act(() => vi.advanceTimersByTime(PAST_SUPPRESSION_MS))
+    advanceTimersBy(PAST_SUPPRESSION_MS)
     expect(scrollParent.style.overflowAnchor).toBe('auto')
   })
 
@@ -128,12 +129,12 @@ describe('useScrollIntoView', () => {
     act(() => result.current.scrollIntoView(el, 'nearest'))
     // Most, but not all, of the first call's own suppression window --
     // its restoration is still pending when the second call starts.
-    act(() => vi.advanceTimersByTime(250))
+    advanceTimersBy(250)
     act(() => result.current.scrollIntoView(other, 'nearest'))
     // Past when the first call's own restoration would have fired, had the
     // second call not cancelled it -- catching it turning anchoring back
     // on mid-way through the second call's own suppression window.
-    act(() => vi.advanceTimersByTime(60))
+    advanceTimersBy(60)
 
     expect(scrollParent.style.overflowAnchor).toBe('none')
   })
@@ -347,10 +348,10 @@ describe('useScrollIntoView', () => {
       )
       // Past the anchor-suppression window an instant scroll gets, but well
       // short of what a smooth one waits for its end.
-      act(() => vi.advanceTimersByTime(PAST_SUPPRESSION_MS))
+      advanceTimersBy(PAST_SUPPRESSION_MS)
       expect(scrollParent.style.overflowAnchor).toBe('none')
 
-      act(() => vi.advanceTimersByTime(1000))
+      advanceTimersBy(1000)
       expect(scrollParent.style.overflowAnchor).toBe('auto')
     })
   })

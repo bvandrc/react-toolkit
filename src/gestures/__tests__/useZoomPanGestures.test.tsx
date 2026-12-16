@@ -1,12 +1,7 @@
 import { useRef } from 'react'
-import {
-  createEvent,
-  fireEvent,
-  render,
-  renderHook,
-  screen,
-} from '@testing-library/react'
+import { render, renderHook, screen } from '@testing-library/react'
 
+import { dragPointer, pinchTrackpad, turnWheel } from '@/test-support/internal'
 import { useZoomPanGestures, type ZoomPanGestures } from '../useZoomPanGestures'
 
 const T_IDS = { TARGET: 'target' } as const
@@ -29,42 +24,6 @@ const ZoomPanTarget = (gestures: Pick<ZoomPanGestures, 'onZoom' | 'onPan'>) => {
 const renderTarget = (gestures: Pick<ZoomPanGestures, 'onZoom' | 'onPan'>) => {
   render(<ZoomPanTarget {...gestures} />)
   return screen.getByTestId(T_IDS.TARGET)
-}
-
-/** Turns the wheel over `target` at `clientX`, with any other `init`, returning whether the page would scroll. */
-const turnWheel = (
-  target: Element,
-  clientX: number,
-  deltaY: number,
-  init?: WheelEventInit
-) => {
-  const event = createEvent.wheel(target, { deltaY })
-  // The test DOM's WheelEvent drops a clientX, deltaX, or ctrlKey passed in,
-  // which a browser's keeps.
-  for (const [key, value] of Object.entries({ clientX, ...init })) {
-    Object.defineProperty(event, key, { value })
-  }
-  return fireEvent(target, event)
-}
-
-/** Pinches a trackpad over `target` at each of `clientXs` in turn, spreading its fingers a little each time. */
-const pinchTrackpad = (target: Element, clientXs: number[]) =>
-  clientXs.map((clientX) =>
-    // A trackpad's pinch reaches the page as a wheel with ctrl held.
-    turnWheel(target, clientX, -10, { ctrlKey: true })
-  )
-
-/** Drags a `pointerType` pointer across `target` from `fromX` to `toX`. */
-const drag = (
-  target: Element,
-  pointerType: string,
-  fromX: number,
-  toX: number
-) => {
-  const init = { pointerId: 1, pointerType, buttons: 1, isPrimary: true }
-  fireEvent.pointerDown(target, { ...init, clientX: fromX })
-  fireEvent.pointerMove(target, { ...init, clientX: toX })
-  fireEvent.pointerUp(target, { ...init, clientX: toX, buttons: 0 })
 }
 
 describe('useZoomPanGestures', () => {
@@ -157,10 +116,10 @@ describe('useZoomPanGestures', () => {
     const onPan = vi.fn()
     const target = renderTarget({ onZoom: vi.fn(), onPan })
 
-    drag(target, 'touch', 30, 10)
+    dragPointer(target, 'touch', 30, 10)
     expect(onPan).not.toHaveBeenCalled()
     // Dragged left, the span moves right, toward later values.
-    drag(target, 'mouse', 30, 10)
+    dragPointer(target, 'mouse', 30, 10)
     expect(onPan).toHaveBeenCalledWith(20 * VALUE_PER_PX)
   })
 })

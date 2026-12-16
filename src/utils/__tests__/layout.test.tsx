@@ -6,6 +6,11 @@ import {
   mockVisualViewport,
 } from '@/test-support'
 import {
+  createElementAt,
+  createScrollContainer,
+  VIEWPORT_HEIGHT,
+} from '@/test-support/internal'
+import {
   findScrollableAncestor,
   getContentHeight,
   getRoomAround,
@@ -14,11 +19,6 @@ import {
   isInView,
   shouldScrollInstantly,
 } from '../layout'
-import {
-  createElementAt,
-  createScrollContainer,
-  VIEWPORT_HEIGHT,
-} from './layout-fixtures'
 
 describe('findScrollableAncestor', () => {
   const TEXT = { TARGET: 'Target' }

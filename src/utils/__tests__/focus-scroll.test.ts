@@ -1,9 +1,9 @@
-import { onFocusScrollEnd } from '../focus-scroll'
 import {
   createElementAt,
   createScrollContainer,
   VIEWPORT_HEIGHT,
-} from './layout-fixtures'
+} from '@/test-support/internal'
+import { onFocusScrollEnd } from '../focus-scroll'
 
 describe('onFocusScrollEnd', () => {
   beforeEach(() => {
