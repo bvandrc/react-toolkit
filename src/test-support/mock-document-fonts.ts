@@ -21,7 +21,12 @@ import { onTestFinished } from 'vitest'
  * ```
  */
 export const mockDocumentFonts = () => {
-  const fonts = new EventTarget()
+  // `ready` and `status` too, so code that reads them, like
+  // `document.fonts?.ready.then(...)`, doesn't hit undefined.
+  const fonts = Object.assign(new EventTarget(), {
+    ready: Promise.resolve(),
+    status: 'loaded',
+  })
   Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
   onTestFinished(() => {
     Reflect.deleteProperty(document, 'fonts')
