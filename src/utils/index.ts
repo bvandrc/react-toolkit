@@ -3,6 +3,7 @@
 
 export * from './device'
 export * from './focus-scroll'
+export * from './gesture'
 export * from './input'
 export * from './input-internal'
 export * from './layout'

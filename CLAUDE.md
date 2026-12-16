@@ -36,6 +36,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - Options, edge cases, timing, and examples go in its JSDoc, which ships in the `dist/*.d.mts` types, where a consumer's editor or agent reads it.
   - So a change to an existing export, like a new optional parameter or a fixed edge case, usually touches only its JSDoc. Its row changes only when what the export is for changes, or when it gains a requirement that breaks it when missed.
 - **Test support ships**: `src/test-support/` is published for consumers' tests, so it imports `vi` from `vitest` rather than relying on globals a consumer may not turn on.
+  - **Except `internal/`**: `src/test-support/internal/` holds helpers for this package's own tests, reached through `@/test-support/internal` and never exported from `test-support/index.ts`, so the build leaves it out. A helper generic enough that another test could use it goes there even while one file does. One an app's tests would want too moves up a level and into the index.
 - **`@/*` is `src/*`**:
   - Use it for any import that would climb out of a folder (`../`); keep same-folder siblings relative.
   - Declared once in `tsconfig.json`. Vitest reads it through `resolve.tsconfigPaths`, and tsdown rewrites it to relative paths in `dist/`, so consumers never see it.

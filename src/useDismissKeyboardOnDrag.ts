@@ -8,12 +8,11 @@ import { useEffect } from 'react'
 import {
   blurFocusedTextInput,
   clientPointOf,
+  exceedsMoveThreshold,
   isTextEntry,
   type Point,
+  TAP_MAX_MOVE_PX,
 } from './utils'
-
-/** How far a finger has to move before it's a drag rather than a wobbly tap. */
-const DRAG_MIN_DISTANCE_PX = 10
 
 /**
  * While `enabled`, a drag inside `ref`'s element leaves the text field focused
@@ -52,10 +51,8 @@ export const useDismissKeyboardOnDrag = (
     const onTouchMove = (e: TouchEvent) => {
       const point = clientPointOf(e)
       if (!(start && point)) return
-      if (
-        Math.hypot(point.x - start.x, point.y - start.y) < DRAG_MIN_DISTANCE_PX
-      )
-        return
+      // Within a tap's wobble, it may still be a tap.
+      if (!exceedsMoveThreshold(start, point, TAP_MAX_MOVE_PX)) return
       // Once per drag, whatever it decided.
       start = null
 

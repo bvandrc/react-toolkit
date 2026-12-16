@@ -1,6 +1,7 @@
 import { useRef } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 
+import { touchAndMove } from '@/test-support'
 import { useDismissKeyboardOnDrag } from '../useDismissKeyboardOnDrag'
 
 const T_IDS = {
@@ -28,13 +29,12 @@ const renderTyping = () => {
   return { field, box: screen.getByTestId(T_IDS.BOX) }
 }
 
+/** Where a drag in these cases starts. */
+const FINGER = { clientX: 50, clientY: 300 }
+
 /** A one-finger drag starting on `from`, moving `distance` px straight up. */
-const dragUp = (from: Element, distance: number) => {
-  fireEvent.touchStart(from, { touches: [{ clientX: 50, clientY: 300 }] })
-  fireEvent.touchMove(from, {
-    touches: [{ clientX: 50, clientY: 300 - distance }],
-  })
-}
+const dragUp = (from: Element, distance: number) =>
+  touchAndMove(from, FINGER, { ...FINGER, clientY: FINGER.clientY - distance })
 
 describe('useDismissKeyboardOnDrag', () => {
   it('leaves the field for its box once a drag gets going', () => {
