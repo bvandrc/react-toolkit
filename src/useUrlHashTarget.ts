@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { useLatestRef } from './useLatestRef'
-import { parseUrlHash, type UrlHashTarget } from './utils'
+import { createListeners, parseUrlHash, type UrlHashTarget } from './utils'
 
 export type UseUrlHashTargetOptions = {
   /**
@@ -52,7 +52,13 @@ export const useUrlHashTarget = ({
         frame = requestAnimationFrame(() => setLanded(target))
       })
     }
-    const changeHash = () => {
+    // The browser looked for it as the page loaded, before the app drew it.
+    const loadTarget = parseUrlHash(window.location.hash)
+    if (loadTarget !== undefined) {
+      land(loadTarget)
+    }
+    const { listen, abort } = createListeners(window)
+    listen('hashchange', () => {
       // A landing still on its way is for the `#` before.
       if (frame !== undefined) {
         cancelAnimationFrame(frame)
@@ -64,16 +70,9 @@ export const useUrlHashTarget = ({
         return
       }
       land(target)
-    }
-
-    // The browser looked for it as the page loaded, before the app drew it.
-    const loadTarget = parseUrlHash(window.location.hash)
-    if (loadTarget !== undefined) {
-      land(loadTarget)
-    }
-    window.addEventListener('hashchange', changeHash)
+    })
     return () => {
-      window.removeEventListener('hashchange', changeHash)
+      abort()
       if (frame !== undefined) {
         cancelAnimationFrame(frame)
       }

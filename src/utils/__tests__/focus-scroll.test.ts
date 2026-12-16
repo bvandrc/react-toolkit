@@ -220,8 +220,9 @@ describe('onFocusScrollEnd', () => {
     onFocusScrollEnd(createElementAt(100), callback)()
     onFocusScrollEnd(createElementAt(2000), callback)()
 
-    await vi.advanceTimersByTimeAsync(1000)
+    // Ended first, so the frames it would wait out run with the timers.
     endPageScroll()
+    await vi.advanceTimersByTimeAsync(1000)
     expect(callback).not.toHaveBeenCalled()
   })
 
