@@ -125,19 +125,26 @@ export const useVisualViewportPin = (
     reposition()
 
     let tapStart: Point | null = null
-    const onTouchStart = (e: TouchEvent) => {
+
+    // Capture throughout, so these run before a field's own handlers: a blur
+    // handler sees the element at its full height already.
+    const watching = createListeners(document, { capture: true, passive: true })
+    watching.listen('touchstart', (e) => {
       // A second finger is a pinch, never a tap.
       tapStart = e.touches.length === 1 ? clientPointOf(e) : null
-    }
-    const onTouchMove = (e: TouchEvent) => {
+    })
+    watching.listen('touchmove', (e) => {
       const point = clientPointOf(e)
       if (
         tapStart &&
         (!point || exceedsMoveThreshold(tapStart, point, TAP_MAX_MOVE_PX))
       )
         tapStart = null
-    }
-    const onTouchEnd = (e: TouchEvent) => {
+    })
+
+    // Not passive: it cancels the tap's own focusing.
+    const acting = createListeners(document, { capture: true })
+    acting.listen('touchend', (e) => {
       const wasTap = tapStart !== null
       tapStart = null
       const { target } = e
@@ -149,24 +156,14 @@ export const useVisualViewportPin = (
       // with it. Focus from inside a touch handler still opens the keyboard.
       e.preventDefault()
       target.focus({ preventScroll: true })
-    }
-    const onFocusOut = (e: FocusEvent) => {
+    })
+    acting.listen('focusout', (e) => {
       const el = ref.current
       if (!(el && isLeavingTextEntry(e) && el.contains(e.target as Node)))
         return
       isKeyboardLeavingRef.current = true
       el.style.height = ''
-    }
-
-    // Capture, so it runs before a field's own handlers: a blur handler sees
-    // the element at its full height already.
-    const watching = createListeners(document, { capture: true, passive: true })
-    watching.listen('touchstart', onTouchStart)
-    watching.listen('touchmove', onTouchMove)
-    // Not passive: it cancels the tap's own focusing.
-    const acting = createListeners(document, { capture: true })
-    acting.listen('touchend', onTouchEnd)
-    acting.listen('focusout', onFocusOut)
+    })
 
     return () => {
       watching.abort()
