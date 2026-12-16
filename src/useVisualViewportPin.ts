@@ -124,13 +124,17 @@ export const useVisualViewportPin = (
 
     // Capture throughout, so these run before a field's own handlers: a blur
     // handler sees the element at its full height already.
-    const tap = trackTap(document, { capture: true })
+    const tapListeners = trackTap(document, { capture: true })
     // Not passive: it cancels the tap's own focusing.
     const { listen, abort } = createListeners(document, { capture: true })
     listen('touchend', (e) => {
       const { target } = e
       if (
-        !(tap.isTap() && isTextInput(target) && ref.current?.contains(target))
+        !(
+          tapListeners.isTap() &&
+          isTextInput(target) &&
+          ref.current?.contains(target)
+        )
       )
         return
       // Already focused, a tap only moves the caret, which scrolls nothing.
@@ -149,7 +153,7 @@ export const useVisualViewportPin = (
     })
 
     return () => {
-      tap.abort()
+      tapListeners.abort()
       abort()
       isKeyboardLeavingRef.current = false
       if (ref.current) unpin(ref.current)
