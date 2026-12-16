@@ -4,7 +4,7 @@
 
 import { isInView } from './layout'
 import { isOnFixedLayer } from './layout-internal'
-import { createListeners } from './listeners-internal'
+import { createListeners } from './listeners'
 import { SMOOTH_SCROLL_MAX_MS } from './scroll-timing'
 
 /** The nodes `node` sits inside, out to the document, counting a shadow root's host as one. */

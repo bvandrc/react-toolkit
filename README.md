@@ -127,6 +127,7 @@ From `@bvandrc/react-toolkit/gestures`, with [`@use-gesture/react`](https://www.
 | --- | --- |
 | `shareFiles` | Opens the native share sheet with files, resolving to whether they were shared, cancelled, or need a fallback. |
 | `buildMailtoHref` | A `mailto:` link with its subject and body filled in. |
+| `createListeners` | Adds typed event listeners to one target that all come off with one `abort()`, for an effect's cleanup or an unsubscribe. |
 | `createRequiredContext` | A context and a hook that reads it, throwing outside its provider so there's no `null` check. |
 | `createDeviceId` | A per-install id in `localStorage`, which tabs opening at once agree on, with a setter to carry it across a `localStorage.clear()`. |
 | `TAILWIND_BREAKPOINTS` | Tailwind's default breakpoints in px. |

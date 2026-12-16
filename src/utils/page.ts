@@ -3,7 +3,7 @@
  * outside React as well as inside it.
  */
 
-import { createListeners } from './listeners-internal'
+import { createListeners } from './listeners'
 
 /**
  * Calls `callback` whenever the app may be about to go away: hidden, or the

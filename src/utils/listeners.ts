@@ -1,6 +1,5 @@
 /**
- * @fileoverview Event listeners that come off together, for the package's own
- * code; not exported from the package.
+ * @fileoverview Event listeners that come off together.
  */
 
 /** The events `target` fires, by type, for typing a listener on it. */
@@ -17,10 +16,15 @@ type EventMapOf<T extends EventTarget> = T extends Window
           : Record<string, Event>
 
 /**
- * Adds listeners to `target` that all come off with one `abort()`.
+ * Adds listeners to `target` that all come off with one `abort()`, so a
+ * cleanup can't miss one or remove it with options that don't match.
  *
- * `listen` adds one with `options`. `signal` lets a listener on another target
- * come off with them.
+ * `listen(type, listener)` adds one with `options`, typing its event by what
+ * `target` is: the window, a document, an HTML element, `visualViewport`, or
+ * `document.fonts`, with an event name the target doesn't fire a type error.
+ * Any other target's events are plain `Event`s. `signal` lets a listener added
+ * another way, as on a second target, come off with the rest. Works outside
+ * React, where `abort` doubles as an unsubscribe.
  *
  * @example
  * ```ts
