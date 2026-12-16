@@ -209,6 +209,24 @@ describe('useVisualViewportPin', () => {
         })
       })
 
+      it('moves it far above the page while the caret is placed, and back by the next frame', () => {
+        mockVisualViewport({ height: 800 })
+        const { editor, paragraph, text } = renderEditor()
+        editor.style.transform = 'scale(1)'
+        mockCaretAt(text, 4)
+        const transforms: string[] = []
+        editor.addEventListener('focus', () =>
+          transforms.push(editor.style.transform)
+        )
+        vi.useFakeTimers()
+
+        touch(paragraph)
+        expect(transforms, 'as it takes focus').toEqual(['translateY(-2000px)'])
+
+        vi.advanceTimersToNextFrame()
+        expect(editor.style.transform, 'by the next frame').toBe('scale(1)')
+      })
+
       it('leaves the tap to the browser where it finds no caret in it', () => {
         mockVisualViewport({ height: 800 })
         const { paragraph, button } = renderEditor()

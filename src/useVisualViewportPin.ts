@@ -19,6 +19,9 @@ import {
 } from './utils'
 import type { Point } from './utils/layout'
 
+/** How far above the page a tapped editor moves while its caret is placed. */
+const OFFSCREEN_PX = 2000
+
 /** The outermost contenteditable element `el` sits in, which takes its focus. */
 const editingHostOf = (el: HTMLElement) => {
   let host = el
@@ -188,10 +191,18 @@ export const useVisualViewportPin = (
       const range = start && caretRangeAt(field, start)
       if (!range) return
       e.preventDefault()
+      // Safari scrolls the page to show a caret placed in a contenteditable,
+      // `preventScroll` or not. Moved far above the page for that moment, it
+      // has nowhere to scroll to, and it's back before the next frame paints.
+      const { transform } = field.style
+      field.style.transform = `translateY(-${OFFSCREEN_PX}px)`
       field.focus({ preventScroll: true })
       const selection = getSelection()
       selection?.removeAllRanges()
       selection?.addRange(range)
+      requestAnimationFrame(() => {
+        field.style.transform = transform
+      })
     })
     listen('focusout', (e) => {
       const el = ref.current
