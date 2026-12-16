@@ -5,6 +5,7 @@
  */
 
 import { createEvent, fireEvent } from '@testing-library/react'
+import { mapValues } from 'es-toolkit'
 
 /** Where a finger is, in viewport coordinates, as a touch reports it. */
 export type ClientPoint = Pick<Touch, 'clientX' | 'clientY'>
@@ -32,9 +33,10 @@ export const turnWheel = (
   const event = createEvent.wheel(target, { deltaY })
   // The test DOM's WheelEvent drops a clientX, deltaX, or ctrlKey passed in,
   // which a browser's keeps.
-  for (const [key, value] of Object.entries({ clientX, ...init })) {
-    Object.defineProperty(event, key, { value })
-  }
+  Object.defineProperties(
+    event,
+    mapValues({ clientX, ...init }, (value) => ({ value }))
+  )
   return fireEvent(target, event)
 }
 
