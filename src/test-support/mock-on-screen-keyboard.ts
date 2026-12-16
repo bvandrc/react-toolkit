@@ -1,7 +1,7 @@
 /**
  * @fileoverview Test helper that opens and closes a stand-in for a phone's
  * on-screen keyboard, for code that reads it off the visual viewport, like
- * `useIsKeyboardOpen`.
+ * `useKeyboardStatus`.
  */
 
 import { vi } from 'vitest'

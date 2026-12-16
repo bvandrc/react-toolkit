@@ -1,7 +1,7 @@
 /**
  * @fileoverview Input helpers for the package's own code, which more than one
  * module needs; not exported from the package. Callers outside it use
- * `useIsKeyboardOpen` rather than reading focus events themselves.
+ * `useKeyboardStatus` rather than reading focus events themselves.
  */
 
 import { isTextEntry } from './input'
