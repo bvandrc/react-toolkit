@@ -7,10 +7,7 @@
 import { createEvent, fireEvent } from '@testing-library/react'
 
 /** Where a finger is, in viewport coordinates, as a touch reports it. */
-export interface ClientPoint {
-  clientX: number
-  clientY: number
-}
+export type ClientPoint = Pick<Touch, 'clientX' | 'clientY'>
 
 /** A touch event's init with one finger at `point`. */
 export const buildTouchAt = (point: ClientPoint) => ({ touches: [point] })
