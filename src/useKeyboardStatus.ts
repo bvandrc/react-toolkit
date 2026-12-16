@@ -62,19 +62,17 @@ export const useKeyboardStatus = (): KeyboardStatus => {
   })
 
   useEffect(() => {
-    const onFocusOut = (event: FocusEvent) => {
+    const { listen, abort } = createListeners(document)
+    listen('focusout', (event) => {
       if (isLeavingTextEntry(event))
         setStatus((prev) => (prev === 'open' ? 'closing' : prev))
-    }
+    })
     // Back in a field before the keyboard got away: it stays up, and no
     // resize comes to say so.
-    const onFocusIn = ({ target }: FocusEvent) => {
+    listen('focusin', ({ target }) => {
       if (target instanceof Element && isTextEntry(target))
         setStatus((prev) => (prev === 'closing' ? 'open' : prev))
-    }
-    const { listen, abort } = createListeners(document)
-    listen('focusout', onFocusOut)
-    listen('focusin', onFocusIn)
+    })
     return abort
   }, [])
 

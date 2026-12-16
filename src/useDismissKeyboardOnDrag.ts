@@ -45,11 +45,13 @@ export const useDismissKeyboardOnDrag = (
 
     let start: Point | null = null
 
-    const onTouchStart = (e: TouchEvent) => {
+    // Passive: it only watches, so scrolling is never held up waiting on it.
+    const { listen, abort } = createListeners(el, { passive: true })
+    listen('touchstart', (e) => {
       // A second finger is a pinch, never a drag.
       start = e.touches.length === 1 ? clientPointOf(e) : null
-    }
-    const onTouchMove = (e: TouchEvent) => {
+    })
+    listen('touchmove', (e) => {
       const point = clientPointOf(e)
       if (!(start && point)) return
       // Within a tap's wobble, it may still be a tap.
@@ -61,12 +63,7 @@ export const useDismissKeyboardOnDrag = (
       if (!(isTextEntry(field) && el.contains(field))) return
       if (e.target instanceof Node && field.contains(e.target)) return
       blurFocusedTextInput(el)
-    }
-
-    // Passive: it only watches, so scrolling is never held up waiting on it.
-    const { listen, abort } = createListeners(el, { passive: true })
-    listen('touchstart', onTouchStart)
-    listen('touchmove', onTouchMove)
+    })
     return abort
   }, [ref, enabled])
 }
