@@ -23,14 +23,27 @@ const unpin = (el: HTMLElement) => {
   el.style.height = ''
 }
 
+/** Input types whose tap opens a picker rather than the keyboard. */
+const PICKER_INPUT_TYPES = new Set([
+  'date',
+  'datetime-local',
+  'month',
+  'time',
+  'week',
+])
+
 /**
- * Whether tapping `target` is left to this hook to focus: a text input.
+ * Whether tapping `target` is left to this hook to focus: a text input that
+ * brings up the keyboard.
  *
  * Not a textarea or contenteditable, where the browser's own focusing puts the
- * caret where the finger landed, which matters more there.
+ * caret where the finger landed, which matters more there. Nor a date or time
+ * input, whose picker the browser opens from the tap itself.
  */
 const isTextInput = (target: EventTarget | null): target is HTMLInputElement =>
-  target instanceof HTMLInputElement && isTextEntry(target)
+  target instanceof HTMLInputElement &&
+  isTextEntry(target) &&
+  !PICKER_INPUT_TYPES.has(target.type)
 
 /**
  * Give the returned callback ref to a `fixed inset-0` element. While
@@ -143,6 +156,8 @@ export const useVisualViewportPin = (
       // with it. Focus from inside a touch handler still opens the keyboard.
       e.preventDefault()
       target.focus({ preventScroll: true })
+      // Cancelling the touch cancels the click it would have made too.
+      target.click()
     })
     listen('focusout', (e) => {
       const el = ref.current

@@ -134,6 +134,25 @@ describe('useVisualViewportPin', () => {
       expect(field).toHaveFocus()
     })
 
+    it('still clicks the tapped input, whose own click the cancelled touch would lose', () => {
+      mockVisualViewport({ height: 800 })
+      const { field } = renderSheet()
+      const onClick = vi.fn()
+      field.addEventListener('click', onClick)
+
+      touch(field)
+
+      expect(onClick).toHaveBeenCalledOnce()
+    })
+
+    it('leaves a date input to the browser, which opens its picker from the tap', () => {
+      mockVisualViewport({ height: 800 })
+      const { field } = renderSheet()
+      field.type = 'date'
+
+      expect(touch(field)).toBe(true)
+    })
+
     it('leaves the browser to a drag that ends on a text input', () => {
       mockVisualViewport({ height: 800 })
       const { field } = renderSheet()
