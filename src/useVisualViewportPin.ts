@@ -17,6 +17,37 @@ import {
   opensKeyboard,
   trackTap,
 } from './utils'
+import type { Point } from './utils/layout'
+
+/** The outermost contenteditable element `el` sits in, which takes its focus. */
+const editingHostOf = (el: HTMLElement) => {
+  let host = el
+  while (host.parentElement?.isContentEditable) host = host.parentElement
+  return host
+}
+
+/**
+ * A collapsed range at the caret position under `point` inside `host`, or
+ * `null` where the browser can't say or it lands outside `host`.
+ */
+const caretRangeAt = (host: HTMLElement, { x, y }: Point) => {
+  // Typed as always there, though Safari only added the standard one in 18.2,
+  // and WebKit's older one is all some engines have.
+  const doc: Partial<
+    Pick<Document, 'caretPositionFromPoint' | 'caretRangeFromPoint'>
+  > = document
+  let range: Range | null = null
+  if (doc.caretPositionFromPoint) {
+    const position = doc.caretPositionFromPoint(x, y)
+    if (position) {
+      range = document.createRange()
+      range.setStart(position.offsetNode, position.offset)
+    }
+  } else {
+    range = doc.caretRangeFromPoint?.(x, y) ?? null
+  }
+  return range && host.contains(range.startContainer) ? range : null
+}
 
 /** Undoes what pinning set on `el`. */
 const unpin = (el: HTMLElement) => {
@@ -34,11 +65,12 @@ const unpin = (el: HTMLElement) => {
  *   keyboard opens, only the visual one does. It grows back as soon as focus
  *   leaves typing, rather than once the keyboard has finished sliding away,
  *   so the keyboard uncovers it instead of leaving a gap;
- * - keeps iOS from scrolling the page to a text input tapped inside it, which
- *   would push the whole element up and back. It focuses the input itself,
- *   then once the keyboard is up, scrolls it into view within its own scroll
- *   container. A field the browser focuses another way still gets that
- *   scroll;
+ * - keeps iOS from scrolling the page to a text input or contenteditable
+ *   tapped inside it, which would push the whole element up and back. It
+ *   focuses the field itself, with a contenteditable's caret where the finger
+ *   landed, then once the keyboard is up, scrolls it into view within its own
+ *   scroll container. A textarea, or a field the browser focuses another
+ *   way, still gets that scroll;
  * - resets any page scroll iOS injects anyway, since a `fixed` element has
  *   nothing legitimate to scroll for;
  * - counter-translates the element by `visualViewport.offsetTop`, the drift
@@ -121,26 +153,45 @@ export const useVisualViewportPin = (
     const { listen, abort } = createListeners(document, { capture: true })
     listen('touchend', (e) => {
       const { target } = e
-      // Not a textarea or contenteditable, where the browser's own focusing
-      // puts the caret where the finger landed, which matters more there. Nor
-      // a date or time input, whose picker the browser opens from the tap.
+      // Not a date or time input, whose picker the browser opens from the tap.
+      // Nor a textarea, whose caret no script can place where the finger
+      // landed, which matters more there than the scroll.
       if (
         !(
           tapListeners.isTap() &&
-          target instanceof HTMLInputElement &&
           opensKeyboard(target) &&
+          !(target instanceof HTMLTextAreaElement) &&
           ref.current?.contains(target)
         )
       )
         return
+      const field =
+        target instanceof HTMLInputElement ? target : editingHostOf(target)
       // Already focused, a tap only moves the caret, which scrolls nothing.
-      if (target === document.activeElement) return
-      // Cancels the browser's own focusing, and the page scroll iOS brings
-      // with it. Focus from inside a touch handler still opens the keyboard.
+      if (field.contains(document.activeElement)) return
+
+      if (field instanceof HTMLInputElement) {
+        // Cancels the browser's own focusing, and the page scroll iOS brings
+        // with it. Focus from inside a touch handler still opens the keyboard.
+        e.preventDefault()
+        field.focus({ preventScroll: true })
+        // Cancelling the touch cancels the click it would have made too.
+        field.click()
+        return
+      }
+
+      // A contenteditable gets its caret put where the finger landed, which
+      // the browser's own focusing would have done. Where that can't be
+      // found, the browser keeps the tap, scroll and all. Its click isn't
+      // replayed: clicking a link in it would follow the link.
+      const start = tapListeners.getStart()
+      const range = start && caretRangeAt(field, start)
+      if (!range) return
       e.preventDefault()
-      target.focus({ preventScroll: true })
-      // Cancelling the touch cancels the click it would have made too.
-      target.click()
+      field.focus({ preventScroll: true })
+      const selection = getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
     })
     listen('focusout', (e) => {
       const el = ref.current

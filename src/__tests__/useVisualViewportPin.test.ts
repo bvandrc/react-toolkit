@@ -161,6 +161,74 @@ describe('useVisualViewportPin', () => {
       expect(field).not.toHaveFocus()
     })
 
+    /** Stands in for the browser's caret lookup, answering with `offset` into `node`. */
+    const mockCaretAt = (node: Node, offset: number) => {
+      const caretRangeFromPoint = vi.fn(() => {
+        const range = document.createRange()
+        range.setStart(node, offset)
+        return range
+      })
+      Object.assign(document, { caretRangeFromPoint })
+      return caretRangeFromPoint
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'caretRangeFromPoint')
+    })
+
+    describe('on a contenteditable', () => {
+      /** Renders the sheet with an editor in its scroll area, holding a paragraph of text. */
+      const renderEditor = () => {
+        const sheet = renderSheet()
+        const editor = sheet.scrollArea.appendChild(
+          document.createElement('div')
+        )
+        editor.contentEditable = 'true'
+        const paragraph = editor.appendChild(document.createElement('p'))
+        const text = paragraph.appendChild(document.createTextNode('Some text'))
+        return { ...sheet, editor, paragraph, text }
+      }
+
+      it('focuses it itself, with the caret where the finger landed', () => {
+        mockVisualViewport({ height: 800 })
+        const { editor, paragraph, text } = renderEditor()
+        const caretRangeFromPoint = mockCaretAt(text, 4)
+
+        const isUncancelled = touch(paragraph)
+
+        expect(isUncancelled, "the browser's own focusing").toBe(false)
+        expect(caretRangeFromPoint).toHaveBeenCalledWith(
+          FINGER.clientX,
+          FINGER.clientY
+        )
+        expect(editor).toHaveFocus()
+        expect(getSelection()).toMatchObject({
+          anchorNode: text,
+          anchorOffset: 4,
+          isCollapsed: true,
+        })
+      })
+
+      it('leaves the tap to the browser where it finds no caret in it', () => {
+        mockVisualViewport({ height: 800 })
+        const { paragraph, button } = renderEditor()
+        mockCaretAt(button, 0)
+
+        expect(touch(paragraph)).toBe(true)
+      })
+    })
+
+    it('leaves a textarea to the browser, which puts its caret where the finger landed', () => {
+      mockVisualViewport({ height: 800 })
+      const { scrollArea } = renderSheet()
+      const textarea = scrollArea.appendChild(
+        document.createElement('textarea')
+      )
+      mockCaretAt(textarea, 0)
+
+      expect(touch(textarea)).toBe(true)
+    })
+
     it('scrolls the focused field into view within its scroll area once the keyboard is up', () => {
       const viewport = mockVisualViewport({ height: 800 })
       const { scrollArea, field } = renderSheet()
