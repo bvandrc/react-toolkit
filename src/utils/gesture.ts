@@ -3,6 +3,7 @@
  * pointer may move and still be pressing, and whether it has.
  */
 
+import { isNotNil } from 'es-toolkit'
 import type { RequireAtLeastOne } from 'type-fest'
 
 import type { Point } from './layout'
@@ -41,9 +42,7 @@ export const exceedsMoveThreshold = (
   if (typeof threshold === 'number')
     return Math.hypot(moved.x, moved.y) > threshold
 
-  // An axis the caller left out is one it has no threshold for, so no movement
-  // along it ever spends one.
-  const { x = Number.POSITIVE_INFINITY, y = Number.POSITIVE_INFINITY } =
-    threshold
-  return moved.x > x || moved.y > y
+  // An axis the caller left out has no threshold, so no movement along it counts.
+  const { x, y } = threshold
+  return (isNotNil(x) && moved.x > x) || (isNotNil(y) && moved.y > y)
 }
