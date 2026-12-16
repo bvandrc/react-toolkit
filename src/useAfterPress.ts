@@ -61,33 +61,28 @@ export const useAfterPress = () => {
       waiting?.()
     }
     const controller = new AbortController()
-    // Capture, so a handler that stops the event on its way down can't hide it.
-    const options = { capture: true, signal: controller.signal }
-    document.addEventListener(
-      'pointerdown',
-      () => {
-        isPressingRef.current = true
-        timer.clear()
-      },
-      options
-    )
-    document.addEventListener(
-      'pointerup',
-      () => {
-        if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
-      },
-      options
-    )
-    document.addEventListener('pointercancel', finish, options)
-    document.addEventListener(
-      'click',
-      () => {
-        // The next task, so the click has reached its target before anything
-        // moves.
-        if (isPressingRef.current) timer.start(finish, 0)
-      },
-      options
-    )
+    /** Listens on the document until unmount. */
+    const listen = <K extends keyof DocumentEventMap>(
+      type: K,
+      listener: (event: DocumentEventMap[K]) => void
+    ) =>
+      document.addEventListener(type, listener, {
+        // So a handler that stops the event on its way down can't hide it.
+        capture: true,
+        signal: controller.signal,
+      })
+    listen('pointerdown', () => {
+      isPressingRef.current = true
+      timer.clear()
+    })
+    listen('pointerup', () => {
+      if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
+    })
+    listen('pointercancel', finish)
+    // The next task, so the click has reached its target before anything moves.
+    listen('click', () => {
+      if (isPressingRef.current) timer.start(finish, 0)
+    })
     // Unmounting drops a waiting call along with these, and `timer` clears its
     // own timeout.
     return () => controller.abort()
