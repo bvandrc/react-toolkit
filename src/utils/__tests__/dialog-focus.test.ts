@@ -94,10 +94,8 @@ describe('focusAndScrollTo', () => {
 
   it("leaves Radix's choice when the id is outside the dialog or missing", () => {
     for (const id of [
-      // In the page, but not in this dialog
-      'outside',
-      // Nowhere at all
-      'missing',
+      'outside', // In the page, but not in this dialog.
+      'missing', // Nowhere at all.
     ]) {
       const { dialog } = createDialogWithField()
       document.body.insertAdjacentHTML(

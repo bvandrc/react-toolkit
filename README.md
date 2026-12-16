@@ -137,7 +137,7 @@ From `@bvandrc/react-toolkit/gestures`, with [`@use-gesture/react`](https://www.
 
 - `mockVisualViewport`, `mockResizeObserver`, `mockMatchMedia`, `mockMobile`, and `mockTouchDevice`: Vitest mocks, which need `vitest` and `@testing-library/react` (optional peer dependencies).
 - `mockScrollLayout`: a Vitest mock that lays an element out in its scroll container, for testing code that scrolls to it. Smooth `scrollTo` calls are recorded but never run.
-- `mockFonts`: a Vitest stand-in for `document.fonts`, which `useShrinkToFit` and `useCollapseToFit` wait on, with a function that reports a font loaded.
+- `mockDocumentFonts`: a Vitest stand-in for `document.fonts`, which `useShrinkToFit` and `useCollapseToFit` wait on, with a function that reports a font loaded.
 - `buildTouchAt`, `touchAndMove`, `turnWheel`, `pinchTrackpad`, and `dragPointer`: touch, wheel, and pointer gestures to fire at an element. `turnWheel` keeps the `clientX`, `deltaX`, and `ctrlKey` a test DOM's `WheelEvent` drops.
 - `installTabApis`: Node's own Web Locks and `BroadcastChannel`, for testing code that coordinates tabs, like `useActiveTab`. Needs Node 24 or later.
 

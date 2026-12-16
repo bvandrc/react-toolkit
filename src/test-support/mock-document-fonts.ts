@@ -13,15 +13,20 @@ import { onTestFinished } from 'vitest'
  *
  * @example
  * ```ts
- * const loadFont = mockFonts()
+ * const loadFont = mockDocumentFonts()
  * render(<Title />)
  *
  * // Runs in `act` itself.
  * loadFont()
  * ```
  */
-export const mockFonts = () => {
-  const fonts = new EventTarget()
+export const mockDocumentFonts = () => {
+  // `ready` and `status` too, so code that reads them, like
+  // `document.fonts?.ready.then(...)`, doesn't hit undefined.
+  const fonts = Object.assign(new EventTarget(), {
+    ready: Promise.resolve(),
+    status: 'loaded',
+  })
   Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
   onTestFinished(() => {
     Reflect.deleteProperty(document, 'fonts')
