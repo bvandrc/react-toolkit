@@ -67,6 +67,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useInsideKeepsOpen` | Keeps a popover or menu open when a press or focus lands in an element outside it that belongs with it, like the field it drops from, even when the press removes what it landed on. Fits Radix's `onInteractOutside`. |
 | `useFocusVisibleOpen` | Open state for something keyboard focus opens, like a tooltip, waiting until the scroll that focus brings has finished. |
 | `useTooltipFocusOpen` | `useFocusVisibleOpen` fitted to a Radix tooltip, replacing Radix's own focus open, which a scrolled-to trigger loses. Takes the tooltip's other open state, like `usePressToggle`'s. |
+| `useTreeNavigation` / `useTreeItem` | Makes a tree of rows one tab stop, moved through with the arrow keys as the WAI-ARIA tree view pattern describes, moving focus to the top row when the focused one goes. Pass only the rows shown, in order. |
 | `blurFocusedTextInput` | Blurs the focused text field, closing the on-screen keyboard. |
 | `focusDialogItself` | Focuses a dialog's own box as it opens, rather than its first control. Fits Radix's `onOpenAutoFocus`. |
 | `focusAndScrollTo` | Opens a dialog focused on the element with an id, scrolled to the top of the box, right away or gliding there after a delay. Fits Radix's `onOpenAutoFocus`; the element needs a `tabIndex`, and the content must be the box that scrolls. |
