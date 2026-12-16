@@ -12,9 +12,9 @@ import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   createListeners,
   isInView,
-  isKeyboardInput,
   isLeavingTextEntry,
   isTextEntry,
+  opensKeyboard,
   trackTap,
 } from './utils'
 
@@ -127,7 +127,8 @@ export const useVisualViewportPin = (
       if (
         !(
           tapListeners.isTap() &&
-          isKeyboardInput(target) &&
+          target instanceof HTMLInputElement &&
+          opensKeyboard(target) &&
           ref.current?.contains(target)
         )
       )
