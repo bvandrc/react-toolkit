@@ -51,6 +51,10 @@ describe('trackTap', () => {
     fireEvent.touchMove(target, buildTouchAt({ ...FINGER, clientY: 100 }))
     expect(tap.isTap(), 'past').toBe(false)
     expect(onDrag).toHaveBeenCalledOnce()
+    expect(tap.getStart(), 'kept once a drag').toEqual({
+      x: FINGER.clientX,
+      y: FINGER.clientY,
+    })
   })
 
   it('never counts a second finger down as a tap', () => {
@@ -59,5 +63,6 @@ describe('trackTap', () => {
     fireEvent.touchStart(target, { touches: [FINGER, FINGER] })
 
     expect(tap.isTap()).toBe(false)
+    expect(tap.getStart(), 'no one place it went down').toBeNull()
   })
 })
