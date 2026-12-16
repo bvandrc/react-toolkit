@@ -4,6 +4,7 @@
 
 import { isInView } from './layout'
 import { isOnFixedLayer } from './layout-internal'
+import { createListeners } from './listeners-internal'
 import { SMOOTH_SCROLL_MAX_MS } from './scroll-timing'
 
 /** The nodes `node` sits inside, out to the document, counting a shadow root's host as one. */
@@ -58,38 +59,29 @@ export const onFocusScrollEnd = (
     callback()
   }
   const timeout = setTimeout(finish, SMOOTH_SCROLL_MAX_MS)
-  const controller = new AbortController()
   // Captured, since a scroll container's `scroll` and `scrollend` don't bubble
   // up to the window the way the page's own do.
-  const options = { capture: true, signal: controller.signal }
-  window.addEventListener(
-    'scroll',
-    ({ target }) => {
-      if (movesElement(target)) scrolling.add(target)
-    },
-    options
-  )
-  window.addEventListener(
-    'scrollend',
-    ({ target }) => {
-      if (!movesElement(target)) return
-      scrolling.delete(target)
-      if (scrolling.size > 0) return
-      // A browser can run nested scrolls in turn, so wait out the next frame's
-      // scroll steps for one to start: `scrollend` fires ahead of this frame's.
-      if (frame !== undefined) cancelAnimationFrame(frame)
+  const { listen, abort } = createListeners(window, { capture: true })
+  listen('scroll', ({ target }) => {
+    if (movesElement(target)) scrolling.add(target)
+  })
+  listen('scrollend', ({ target }) => {
+    if (!movesElement(target)) return
+    scrolling.delete(target)
+    if (scrolling.size > 0) return
+    // A browser can run nested scrolls in turn, so wait out the next frame's
+    // scroll steps for one to start: `scrollend` fires ahead of this frame's.
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          if (scrolling.size === 0) finish()
-        })
+        if (scrolling.size === 0) finish()
       })
-    },
-    options
-  )
+    })
+  })
   const cancel = () => {
     clearTimeout(timeout)
     if (frame !== undefined) cancelAnimationFrame(frame)
-    controller.abort()
+    abort()
   }
   return cancel
 }

@@ -3,6 +3,8 @@
  * outside React as well as inside it.
  */
 
+import { createListeners } from './listeners-internal'
+
 /**
  * Calls `callback` whenever the app may be about to go away: hidden, or the
  * page itself unloading. Returns an unsubscribe.
@@ -18,15 +20,10 @@
  * ```
  */
 export const onAppLeave = (callback: () => void) => {
-  const controller = new AbortController()
-  const { signal } = controller
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      if (document.visibilityState === 'hidden') callback()
-    },
-    { signal }
-  )
+  const { listen, signal, abort } = createListeners()
+  listen('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') callback()
+  })
   window.addEventListener('pagehide', callback, { signal })
-  return () => controller.abort()
+  return abort
 }

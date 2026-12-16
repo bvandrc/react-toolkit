@@ -6,6 +6,7 @@
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
 import { useLatestRef } from './useLatestRef'
+import { createListeners } from './utils'
 
 /** What changed: the element's width, or a font that changes how wide its content runs. */
 export type FitChange = 'wider' | 'narrower' | 'fontLoaded'
@@ -42,15 +43,11 @@ export const useOnFitChange = (
     // A font that loads late changes how wide content runs, whenever it starts
     // loading. Not every DOM has `document.fonts`.
     const fonts = document.fonts as FontFaceSet | undefined
-    const controller = new AbortController()
-    fonts?.addEventListener(
-      'loadingdone',
-      () => onChangeRef.current('fontLoaded'),
-      { signal: controller.signal }
-    )
+    const listeners = fonts && createListeners(fonts)
+    listeners?.listen('loadingdone', () => onChangeRef.current('fontLoaded'))
     return () => {
       observer.disconnect()
-      controller.abort()
+      listeners?.abort()
     }
   }, [ref, isEnabled, onChangeRef])
 }

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { useLatestRef } from './useLatestRef'
-import { parseUrlHash, type UrlHashTarget } from './utils'
+import { createListeners, parseUrlHash, type UrlHashTarget } from './utils'
 
 export type UseUrlHashTargetOptions = {
   /**
@@ -57,26 +57,22 @@ export const useUrlHashTarget = ({
     if (loadTarget !== undefined) {
       land(loadTarget)
     }
-    const controller = new AbortController()
-    window.addEventListener(
-      'hashchange',
-      () => {
-        // A landing still on its way is for the `#` before.
-        if (frame !== undefined) {
-          cancelAnimationFrame(frame)
-        }
-        const target = parseUrlHash(window.location.hash)
-        // A plain `#id` the browser scrolls to itself, so nothing waits on it.
-        if (target === undefined || target.params.size === 0) {
-          setLanded(target)
-          return
-        }
-        land(target)
-      },
-      { signal: controller.signal }
-    )
+    const { listen, abort } = createListeners(window)
+    listen('hashchange', () => {
+      // A landing still on its way is for the `#` before.
+      if (frame !== undefined) {
+        cancelAnimationFrame(frame)
+      }
+      const target = parseUrlHash(window.location.hash)
+      // A plain `#id` the browser scrolls to itself, so nothing waits on it.
+      if (target === undefined || target.params.size === 0) {
+        setLanded(target)
+        return
+      }
+      land(target)
+    })
     return () => {
-      controller.abort()
+      abort()
       if (frame !== undefined) {
         cancelAnimationFrame(frame)
       }

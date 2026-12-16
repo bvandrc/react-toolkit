@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useTimer } from './useTimer'
+import { createListeners } from './utils'
 
 /** How long after release a press that never clicks is taken to be over. */
 const NO_CLICK_TIMEOUT_MS = 500
@@ -60,17 +61,8 @@ export const useAfterPress = () => {
       waitingRef.current = undefined
       waiting?.()
     }
-    const controller = new AbortController()
-    /** Listens on the document until unmount. */
-    const listen = <K extends keyof DocumentEventMap>(
-      type: K,
-      listener: (event: DocumentEventMap[K]) => void
-    ) =>
-      document.addEventListener(type, listener, {
-        // So a handler that stops the event on its way down can't hide it.
-        capture: true,
-        signal: controller.signal,
-      })
+    // Capture, so a handler that stops the event on its way down can't hide it.
+    const { listen, abort } = createListeners(document, { capture: true })
     listen('pointerdown', () => {
       isPressingRef.current = true
       timer.clear()
@@ -85,7 +77,7 @@ export const useAfterPress = () => {
     })
     // Unmounting drops a waiting call along with these, and `timer` clears its
     // own timeout.
-    return () => controller.abort()
+    return abort
   }, [timer])
 
   return useMemo(() => ({ run, cancel }), [run, cancel])

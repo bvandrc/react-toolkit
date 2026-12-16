@@ -6,6 +6,7 @@
 import { useEffect } from 'react'
 
 import { useLatestRef } from './useLatestRef'
+import { createListeners } from './utils'
 
 /**
  * Calls `handler` on each `eventName` the visual viewport fires, for as long as
@@ -27,10 +28,8 @@ export const useVisualViewportListener = <
   useEffect(() => {
     const viewport = window.visualViewport
     if (!viewport) return
-    const controller = new AbortController()
-    viewport.addEventListener(eventName, (event) => handlerRef.current(event), {
-      signal: controller.signal,
-    })
-    return () => controller.abort()
+    const { listen, abort } = createListeners(viewport)
+    listen(eventName, (event) => handlerRef.current(event))
+    return abort
   }, [eventName])
 }
