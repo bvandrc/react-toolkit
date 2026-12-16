@@ -5,15 +5,7 @@
 
 import { useEffect } from 'react'
 
-import {
-  blurFocusedTextInput,
-  clientPointOf,
-  createListeners,
-  exceedsMoveThreshold,
-  isTextEntry,
-  type Point,
-  TAP_MAX_MOVE_PX,
-} from './utils'
+import { blurFocusedTextInput, isTextEntry, trackTap } from './utils'
 
 /**
  * While `enabled`, a drag inside `ref`'s element leaves the text field focused
@@ -43,26 +35,13 @@ export const useDismissKeyboardOnDrag = (
     const el = ref.current
     if (!(enabled && el)) return
 
-    let start: Point | null = null
-
-    // Passive: it only watches, so scrolling is never held up waiting on it.
-    const { listen, abort } = createListeners(el, { passive: true })
-    listen('touchstart', (e) => {
-      // A second finger is a pinch, never a drag.
-      start = e.touches.length === 1 ? clientPointOf(e) : null
-    })
-    listen('touchmove', (e) => {
-      const point = clientPointOf(e)
-      if (!(start && point)) return
-      // Within a tap's wobble, it may still be a tap.
-      if (!exceedsMoveThreshold(start, point, TAP_MAX_MOVE_PX)) return
-      // Once per drag, whatever it decided.
-      start = null
-
-      const field = document.activeElement
-      if (!(isTextEntry(field) && el.contains(field))) return
-      if (e.target instanceof Node && field.contains(e.target)) return
-      blurFocusedTextInput(el)
+    const { abort } = trackTap(el, {
+      onDrag: (e) => {
+        const field = document.activeElement
+        if (!(isTextEntry(field) && el.contains(field))) return
+        if (e.target instanceof Node && field.contains(e.target)) return
+        blurFocusedTextInput(el)
+      },
     })
     return abort
   }, [ref, enabled])

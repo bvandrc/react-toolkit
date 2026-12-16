@@ -1,4 +1,7 @@
-import { exceedsMoveThreshold, type MoveThreshold } from '../gesture'
+import { fireEvent } from '@testing-library/react'
+
+import { buildTouchAt, touchAndMove } from '@/test-support'
+import { exceedsMoveThreshold, type MoveThreshold, trackTap } from '../gesture'
 
 const FROM = { x: 100, y: 100 }
 
@@ -25,5 +28,36 @@ describe('exceedsMoveThreshold', () => {
       exceedsMoveThreshold(FROM, { x: 900, y: 105 }, THRESHOLD),
       'far across, on the axis left out'
     ).toBe(false)
+  })
+})
+
+describe('trackTap', () => {
+  const FINGER = { clientX: 50, clientY: 300 }
+  const createTracker = () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const onDrag = vi.fn()
+    const tap = trackTap(target, { onDrag })
+    onTestFinished(tap.abort)
+    return { target, tap, onDrag }
+  }
+
+  it('keeps a touch a tap within the wobble, and drops it once, past it', () => {
+    const { target, tap, onDrag } = createTracker()
+
+    touchAndMove(target, FINGER, { ...FINGER, clientY: FINGER.clientY - 5 })
+    expect(tap.isTap(), 'within').toBe(true)
+
+    fireEvent.touchMove(target, buildTouchAt({ ...FINGER, clientY: 200 }))
+    fireEvent.touchMove(target, buildTouchAt({ ...FINGER, clientY: 100 }))
+    expect(tap.isTap(), 'past').toBe(false)
+    expect(onDrag).toHaveBeenCalledOnce()
+  })
+
+  it('never counts a second finger down as a tap', () => {
+    const { target, tap } = createTracker()
+
+    fireEvent.touchStart(target, { touches: [FINGER, FINGER] })
+
+    expect(tap.isTap()).toBe(false)
   })
 })
