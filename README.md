@@ -17,7 +17,7 @@ Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Fi
 | `useIsMobile` | Whether the viewport is narrower than a breakpoint (Tailwind's `md` by default). |
 | `isTouchDevice` | Whether the primary input is touch (`pointer: coarse`). |
 | `detectDevice` | Whether the page is running on iOS, Android, or desktop. |
-| `useVisualViewportPin` | Keeps a fixed, full-screen element, like a sheet, matched to the visual viewport, so it stays on screen while the on-screen keyboard is open or the page is zoomed. |
+| `useVisualViewportPin` | Keeps a fixed, full-screen element, like a sheet, matched to the visual viewport, so it stays on screen while the on-screen keyboard is open or the page is zoomed, and keeps iOS from scrolling the page to a field tapped in it. |
 | `useVisualViewportListener` | Calls a handler on each visual viewport `resize` or `scroll` while mounted. |
 <!-- Not really that important / useful compared to how much it takes to explain -->
 <!-- | `getBelowBreakpointQuery` | The media query `useIsMobile` matches for a breakpoint, stopping 1px short so it never overlaps a `min-width` style at the same width. | -->
@@ -79,6 +79,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click. |
 | `usePressHold` | Detects a press held in place, for a long-press action. |
 | `exceedsMoveThreshold` | Whether a pointer has moved far enough from where it went down to stop being a press, by distance or per axis. `TAP_MAX_MOVE_PX` is the allowance the package's own gestures use. |
+| `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, and when it turns into a drag. |
 | `usePressToggle` | Active state a tap, click, Enter, or Space toggles, for something hover or focus can also open, like a tooltip. For a trigger inside a link or control, pass `pointerTypes` (like `['touch']`) so only those presses toggle. |
 
 ### Input
@@ -89,6 +90,8 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `isActivationKey` | Whether a key is Enter or Space. |
 | `nativeActivationKeys` | The keys the browser already clicks an element on, such as Enter for a link and Space for a checkbox. |
 | `isTextEntry` | Whether an element takes typed text. |
+| `isLeavingTextEntry` | Whether a `focusout` moves focus off typing, sending an on-screen keyboard away before the viewport reports it gone. |
+| `opensKeyboard` | Whether focusing an element brings up an on-screen keyboard: it takes typed text, and isn't a date or time picker. |
 | `isNode` | Whether an event's target is a DOM node, including one from another window or iframe, where `instanceof Node` is false. |
 | `isComposing` | Whether a keydown belongs to an IME composition, including Safari's misreported case. |
 | `isPrimaryPress` | Whether a pointer event is the first finger down or a left click. |

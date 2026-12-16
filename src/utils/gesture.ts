@@ -6,7 +6,9 @@
 import { isNotNil } from 'es-toolkit'
 import type { RequireAtLeastOne } from 'type-fest'
 
+import { clientPointOf } from './input'
 import type { Point } from './layout'
+import { createListeners } from './listeners'
 
 /**
  * How far a finger can move, in px, and still be tapping or holding rather
@@ -45,4 +47,54 @@ export const exceedsMoveThreshold = (
   // An axis the caller left out has no threshold, so no movement along it counts.
   const { x, y } = threshold
   return (isNotNil(x) && moved.x > x) || (isNotNil(y) && moved.y > y)
+}
+
+/**
+ * Watches one-finger touches on `target`, telling whether the one in progress
+ * is still a tap: down, and not moved past `TAP_MAX_MOVE_PX`.
+ *
+ * `onDrag` runs once per touch, as it moves too far to be one. A second
+ * finger makes it a pinch, which is neither. `getStart` gives where the latest
+ * one-finger touch went down, kept once it turns into a drag, so `onDrag` can
+ * tell which way it went. The listeners are passive, so they never hold up
+ * scrolling; `capture` runs them before the target's own. `abort` takes them
+ * off.
+ *
+ * @example
+ * ```ts
+ * useEffect(() => {
+ *   const tap = trackTap(document, { capture: true })
+ *   const { listen, abort } = createListeners(document)
+ *   listen('touchend', () => {
+ *     if (tap.isTap()) onTap()
+ *   })
+ *   return () => {
+ *     tap.abort()
+ *     abort()
+ *   }
+ * }, [])
+ * ```
+ */
+export const trackTap = (
+  target: Document | HTMLElement,
+  {
+    capture = false,
+    onDrag,
+  }: { capture?: boolean; onDrag?: (event: TouchEvent) => void } = {}
+) => {
+  let start: Point | null = null
+  let isStillTap = false
+  const { listen, abort } = createListeners(target, { capture, passive: true })
+  listen('touchstart', (e) => {
+    start = e.touches.length === 1 ? clientPointOf(e) : null
+    isStillTap = start !== null
+  })
+  listen('touchmove', (e) => {
+    if (!(isStillTap && start)) return
+    const point = clientPointOf(e)
+    if (point && !exceedsMoveThreshold(start, point, TAP_MAX_MOVE_PX)) return
+    isStillTap = false
+    onDrag?.(e)
+  })
+  return { isTap: () => isStillTap, getStart: () => start, abort }
 }
