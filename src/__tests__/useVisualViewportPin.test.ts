@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
 import { act, fireEvent, renderHook } from '@testing-library/react'
 
-import { mockScrollLayout, mockVisualViewport } from '@/test-support'
-import { touchAndMove } from '@/test-support/internal'
+import {
+  mockScrollLayout,
+  mockVisualViewport,
+  touchAndMove,
+} from '@/test-support'
 import { useVisualViewportPin } from '../useVisualViewportPin'
 
 beforeEach(() => {
