@@ -54,9 +54,11 @@ export const exceedsMoveThreshold = (
  * is still a tap: down, and not moved past `TAP_MAX_MOVE_PX`.
  *
  * `onDrag` runs once per touch, as it moves too far to be one. A second
- * finger makes it a pinch, which is neither. The listeners are passive, so
- * they never hold up scrolling; `capture` runs them before the target's own.
- * `abort` takes them off.
+ * finger makes it a pinch, which is neither. `getStart` gives where the latest
+ * one-finger touch went down, kept once it turns into a drag, so `onDrag` can
+ * tell which way it went. The listeners are passive, so they never hold up
+ * scrolling; `capture` runs them before the target's own. `abort` takes them
+ * off.
  *
  * @example
  * ```ts
@@ -81,16 +83,18 @@ export const trackTap = (
   }: { capture?: boolean; onDrag?: (event: TouchEvent) => void } = {}
 ) => {
   let start: Point | null = null
+  let isStillTap = false
   const { listen, abort } = createListeners(target, { capture, passive: true })
   listen('touchstart', (e) => {
     start = e.touches.length === 1 ? clientPointOf(e) : null
+    isStillTap = start !== null
   })
   listen('touchmove', (e) => {
-    if (!start) return
+    if (!(isStillTap && start)) return
     const point = clientPointOf(e)
     if (point && !exceedsMoveThreshold(start, point, TAP_MAX_MOVE_PX)) return
-    start = null
+    isStillTap = false
     onDrag?.(e)
   })
-  return { isTap: () => start !== null, abort }
+  return { isTap: () => isStillTap, getStart: () => start, abort }
 }
