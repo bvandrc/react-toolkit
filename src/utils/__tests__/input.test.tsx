@@ -6,6 +6,7 @@ import {
   clickOnActivationKey,
   clientPointOf,
   isComposing,
+  isKeyboardInput,
   isLeavingTextEntry,
   isPrimaryPress,
   isTextEntry,
@@ -168,6 +169,22 @@ describe('isLeavingTextEntry', () => {
       expect(isLeavingTextEntry({ target, relatedTarget }), label).toBe(
         expected
       )
+  })
+})
+
+describe('isKeyboardInput', () => {
+  it('is true only for an input typed into on the keyboard', () => {
+    for (const [html, expected] of [
+      ['<input />', true],
+      ['<input type="search" />', true],
+      // Opens a picker.
+      ['<input type="date" />', false],
+      // Not an input, though it takes typing.
+      ['<textarea></textarea>', false],
+      // Takes no typing.
+      ['<input type="checkbox" />', false],
+    ] as const)
+      expect(isKeyboardInput(buildElement(html)), html).toBe(expected)
   })
 })
 

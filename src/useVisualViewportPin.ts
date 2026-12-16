@@ -12,6 +12,7 @@ import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   createListeners,
   isInView,
+  isKeyboardInput,
   isLeavingTextEntry,
   isTextEntry,
   trackTap,
@@ -22,28 +23,6 @@ const unpin = (el: HTMLElement) => {
   el.style.transform = ''
   el.style.height = ''
 }
-
-/** Input types whose tap opens a picker rather than the keyboard. */
-const PICKER_INPUT_TYPES = new Set([
-  'date',
-  'datetime-local',
-  'month',
-  'time',
-  'week',
-])
-
-/**
- * Whether tapping `target` is left to this hook to focus: a text input that
- * brings up the keyboard.
- *
- * Not a textarea or contenteditable, where the browser's own focusing puts the
- * caret where the finger landed, which matters more there. Nor a date or time
- * input, whose picker the browser opens from the tap itself.
- */
-const isTextInput = (target: EventTarget | null): target is HTMLInputElement =>
-  target instanceof HTMLInputElement &&
-  isTextEntry(target) &&
-  !PICKER_INPUT_TYPES.has(target.type)
 
 /**
  * Give the returned callback ref to a `fixed inset-0` element. While
@@ -142,10 +121,13 @@ export const useVisualViewportPin = (
     const { listen, abort } = createListeners(document, { capture: true })
     listen('touchend', (e) => {
       const { target } = e
+      // Not a textarea or contenteditable, where the browser's own focusing
+      // puts the caret where the finger landed, which matters more there. Nor
+      // a date or time input, whose picker the browser opens from the tap.
       if (
         !(
           tapListeners.isTap() &&
-          isTextInput(target) &&
+          isKeyboardInput(target) &&
           ref.current?.contains(target)
         )
       )

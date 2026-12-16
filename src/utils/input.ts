@@ -78,6 +78,15 @@ const NON_TEXT_INPUT_TYPES: ReadonlySet<React.HTMLInputTypeAttribute> = new Set(
   ]
 )
 
+/** Input types that take typed text, but whose tap opens a picker rather than the keyboard. */
+const PICKER_INPUT_TYPES: ReadonlySet<React.HTMLInputTypeAttribute> = new Set([
+  'date',
+  'datetime-local',
+  'month',
+  'time',
+  'week',
+])
+
 /** Whether `element` takes typed text: an input, a textarea, or contenteditable. */
 export const isTextEntry = (element: Element | null): element is HTMLElement =>
   (element instanceof HTMLInputElement &&
@@ -99,6 +108,17 @@ export const isLeavingTextEntry = ({
   target instanceof Element &&
   isTextEntry(target) &&
   !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
+
+/**
+ * Whether `target` is an `<input>` typed into on the keyboard: not a textarea
+ * or contenteditable, nor a date or time input, whose tap opens a picker.
+ */
+export const isKeyboardInput = (
+  target: EventTarget | null
+): target is HTMLInputElement =>
+  target instanceof HTMLInputElement &&
+  isTextEntry(target) &&
+  !PICKER_INPUT_TYPES.has(target.type)
 
 /**
  * Blurs the focused text input, textarea, or contenteditable element, if any.
