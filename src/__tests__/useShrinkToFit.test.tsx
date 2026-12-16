@@ -1,9 +1,8 @@
 import { useRef } from 'react'
 import { render, screen } from '@testing-library/react'
 
-import { mockResizeObserver } from '@/test-support'
+import { mockDocumentFonts, mockResizeObserver } from '@/test-support'
 import { useShrinkToFit } from '../useShrinkToFit'
-import { mockFonts } from './mock-fonts'
 
 const T_IDS = { LINE: 'line', TEXT: 'text' } as const
 
@@ -133,7 +132,7 @@ describe('useShrinkToFit', () => {
   })
 
   it('measures again once a font loads, which changes how wide the text runs', () => {
-    const loadFont = mockFonts()
+    const loadFont = mockDocumentFonts()
     render(<ShrinkingLine />)
     expect(getSize()).toBe('large')
 

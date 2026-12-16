@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 
+import { buildElement } from '@/test-support/internal'
 import {
   blurFocusedTextInput,
   clickOnActivationKey,
@@ -9,15 +10,6 @@ import {
   isTextEntry,
   nativeActivationKeys,
 } from '../input'
-
-/** Builds an element from `html`, the way a trigger would render. */
-const buildElement = (html: string) => {
-  const template = document.createElement('template')
-  template.innerHTML = html
-  const element = template.content.firstElementChild
-  if (!element) throw new Error(`No element in ${html}`)
-  return element
-}
 
 describe('clickOnActivationKey', () => {
   const onClick = vi.fn()
@@ -94,8 +86,7 @@ describe('nativeActivationKeys', () => {
       ['<input type="button">', ['Enter', ' ']],
       ['<input type="checkbox">', [' ']],
       ['<a href="/">x</a>', ['Enter']],
-      // No href: not a link, so nothing clicks it.
-      ['<a>x</a>', []],
+      ['<a>x</a>', []], // No href: not a link, so nothing clicks it.
       ['<input type="text">', []],
       ['<span tabindex="0"></span>', []],
     ] as const) {
@@ -149,8 +140,7 @@ describe('isTextEntry', () => {
       ['<input>', true],
       ['<textarea></textarea>', true],
       ['<div contenteditable="true"></div>', true],
-      // Inputs that take no typed text, and click on their own keys instead.
-      ['<input type="checkbox">', false],
+      ['<input type="checkbox">', false], // Takes no typed text; clicks on its own keys.
       ['<input type="button">', false],
       ['<span></span>', false],
     ] as const) {
