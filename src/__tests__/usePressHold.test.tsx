@@ -1,9 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { objectEntries } from 'ts-extras'
 
+import {
+  advanceTimersBy,
+  buildTouchAt,
+  type ClientPoint,
+  touchAndMove,
+} from '@/test-support/internal'
 import { usePressHold } from '../usePressHold'
-import { advanceTimersBy } from './timers'
-import { buildTouchAt, type ClientPoint } from './touch-events'
 
 /** Long enough that any press still down has become a hold. */
 const PAST_THE_HOLD_MS = 1000
@@ -96,11 +100,10 @@ describe('usePressHold', () => {
   it('holds a touch that stays put, wandering within the threshold', () => {
     const { target, getIsHolding } = renderPressHold()
 
-    fireEvent.touchStart(target, buildTouchAt(ORIGIN))
-    fireEvent.touchMove(
-      target,
-      buildTouchAt({ ...ORIGIN, clientY: ORIGIN.clientY + WITHIN_THRESHOLD_PX })
-    )
+    touchAndMove(target, ORIGIN, {
+      ...ORIGIN,
+      clientY: ORIGIN.clientY + WITHIN_THRESHOLD_PX,
+    })
     expect(getIsHolding()).toBe(true)
 
     advanceTimersBy(PAST_THE_HOLD_MS)
@@ -148,8 +151,7 @@ describe('usePressHold', () => {
 
         const shouldHold = outcome === 'holds'
 
-        fireEvent.touchStart(target, buildTouchAt(ORIGIN))
-        fireEvent.touchMove(target, buildTouchAt(point))
+        touchAndMove(target, ORIGIN, point)
         expect(getIsHolding(), `${bounded}: ${outcome}`).toBe(shouldHold)
 
         advanceTimersBy(PAST_THE_HOLD_MS)
@@ -184,8 +186,7 @@ describe('usePressHold', () => {
       })
       const shouldHold = form === 'box'
 
-      fireEvent.touchStart(target, buildTouchAt(ORIGIN))
-      fireEvent.touchMove(target, buildTouchAt(DRAGGED_DIAGONALLY))
+      touchAndMove(target, ORIGIN, DRAGGED_DIAGONALLY)
       expect(getIsHolding(), form).toBe(shouldHold)
 
       advanceTimersBy(PAST_THE_HOLD_MS)

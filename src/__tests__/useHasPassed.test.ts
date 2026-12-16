@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 
+import { advanceTimersBy } from '@/test-support/internal'
 import { useHasPassed } from '../useHasPassed'
-import { advanceTimersBy } from './timers'
 
 const NOW = new Date('2026-10-01T12:00:00Z')
 const MINUTE_MS = 60_000

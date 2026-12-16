@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { act, fireEvent, renderHook } from '@testing-library/react'
 
 import { mockScrollLayout, mockVisualViewport } from '@/test-support'
+import { touchAndMove } from '@/test-support/internal'
 import { useVisualViewportPin } from '../useVisualViewportPin'
-import { touchAndMove } from './touch-events'
 
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {
@@ -107,9 +107,15 @@ describe('useVisualViewportPin', () => {
       return { result, el, scrollArea, field, button }
     }
 
-    /** A one-finger touch on `target` that moves `distance` px, then lifts, returning whether the touchend went uncancelled. */
+    /** Where a touch in these cases starts. */
+    const FINGER = { clientX: 50, clientY: 300 }
+
+    /** A one-finger touch on `target` that moves `distance` px up, then lifts, returning whether the touchend went uncancelled. */
     const touch = (target: Element, distance = 0) => {
-      touchAndMove(target, distance)
+      touchAndMove(target, FINGER, {
+        ...FINGER,
+        clientY: FINGER.clientY - distance,
+      })
       return fireEvent.touchEnd(target, { touches: [] })
     }
 

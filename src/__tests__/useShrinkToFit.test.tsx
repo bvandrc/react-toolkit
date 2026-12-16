@@ -2,8 +2,8 @@ import { useRef } from 'react'
 import { render, screen } from '@testing-library/react'
 
 import { mockResizeObserver } from '@/test-support'
+import { mockFonts } from '@/test-support/internal'
 import { useShrinkToFit } from '../useShrinkToFit'
-import { mockFonts } from './mock-fonts'
 
 const T_IDS = { LINE: 'line', TEXT: 'text' } as const
 

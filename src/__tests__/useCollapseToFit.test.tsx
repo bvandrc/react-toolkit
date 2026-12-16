@@ -2,8 +2,8 @@ import { useRef } from 'react'
 import { render, screen } from '@testing-library/react'
 
 import { mockResizeObserver } from '@/test-support'
+import { mockFonts } from '@/test-support/internal'
 import { useCollapseToFit } from '../useCollapseToFit'
-import { mockFonts } from './mock-fonts'
 
 const T_IDS = { ROW: 'row' } as const
 

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 
+import { buildElement } from '@/test-support/internal'
 import {
   blurFocusedTextInput,
   clickOnActivationKey,
@@ -9,15 +10,6 @@ import {
   isTextEntry,
   nativeActivationKeys,
 } from '../input'
-
-/** Builds an element from `html`, the way a trigger would render. */
-const buildElement = (html: string) => {
-  const template = document.createElement('template')
-  template.innerHTML = html
-  const element = template.content.firstElementChild
-  if (!element) throw new Error(`No element in ${html}`)
-  return element
-}
 
 describe('clickOnActivationKey', () => {
   const onClick = vi.fn()

@@ -1,8 +1,8 @@
 import { act, render, renderHook } from '@testing-library/react'
 
 import { mockMatchMedia, mockScrollLayout } from '@/test-support'
+import { advanceTimersBy } from '@/test-support/internal'
 import { useScrollIntoView } from '../useScrollIntoView'
-import { advanceTimersBy } from './timers'
 
 const T_IDS = {
   SCROLL_PARENT: 'scroll-parent',
