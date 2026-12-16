@@ -42,11 +42,15 @@ export const useOnFitChange = (
     // A font that loads late changes how wide content runs, whenever it starts
     // loading. Not every DOM has `document.fonts`.
     const fonts = document.fonts as FontFaceSet | undefined
-    const onFontLoaded = () => onChangeRef.current('fontLoaded')
-    fonts?.addEventListener('loadingdone', onFontLoaded)
+    const controller = new AbortController()
+    fonts?.addEventListener(
+      'loadingdone',
+      () => onChangeRef.current('fontLoaded'),
+      { signal: controller.signal }
+    )
     return () => {
       observer.disconnect()
-      fonts?.removeEventListener('loadingdone', onFontLoaded)
+      controller.abort()
     }
   }, [ref, isEnabled, onChangeRef])
 }

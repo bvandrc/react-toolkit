@@ -27,9 +27,10 @@ export const useVisualViewportListener = <
   useEffect(() => {
     const viewport = window.visualViewport
     if (!viewport) return
-    const listener = (event: VisualViewportEventMap[K]) =>
-      handlerRef.current(event)
-    viewport.addEventListener(eventName, listener)
-    return () => viewport.removeEventListener(eventName, listener)
+    const controller = new AbortController()
+    viewport.addEventListener(eventName, (event) => handlerRef.current(event), {
+      signal: controller.signal,
+    })
+    return () => controller.abort()
   }, [eventName])
 }

@@ -52,28 +52,31 @@ export const useUrlHashTarget = ({
         frame = requestAnimationFrame(() => setLanded(target))
       })
     }
-    const changeHash = () => {
-      // A landing still on its way is for the `#` before.
-      if (frame !== undefined) {
-        cancelAnimationFrame(frame)
-      }
-      const target = parseUrlHash(window.location.hash)
-      // A plain `#id` the browser scrolls to itself, so nothing waits on it.
-      if (target === undefined || target.params.size === 0) {
-        setLanded(target)
-        return
-      }
-      land(target)
-    }
-
     // The browser looked for it as the page loaded, before the app drew it.
     const loadTarget = parseUrlHash(window.location.hash)
     if (loadTarget !== undefined) {
       land(loadTarget)
     }
-    window.addEventListener('hashchange', changeHash)
+    const controller = new AbortController()
+    window.addEventListener(
+      'hashchange',
+      () => {
+        // A landing still on its way is for the `#` before.
+        if (frame !== undefined) {
+          cancelAnimationFrame(frame)
+        }
+        const target = parseUrlHash(window.location.hash)
+        // A plain `#id` the browser scrolls to itself, so nothing waits on it.
+        if (target === undefined || target.params.size === 0) {
+          setLanded(target)
+          return
+        }
+        land(target)
+      },
+      { signal: controller.signal }
+    )
     return () => {
-      window.removeEventListener('hashchange', changeHash)
+      controller.abort()
       if (frame !== undefined) {
         cancelAnimationFrame(frame)
       }
