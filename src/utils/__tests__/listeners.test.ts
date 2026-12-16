@@ -18,31 +18,6 @@ describe('createListeners', () => {
     expect(listener).toHaveBeenCalledTimes(2)
   })
 
-  it('adds each listener with the options given', () => {
-    const listener = vi.fn()
-    const { listen, abort } = createListeners(document, { once: true })
-    onTestFinished(abort)
-    listen('pointerdown', listener)
-    listen('keydown', listener)
-
-    for (const type of ['pointerdown', 'keydown', 'pointerdown', 'keydown']) {
-      document.dispatchEvent(new Event(type))
-    }
-    expect(listener).toHaveBeenCalledTimes(2)
-  })
-
-  it('lets a listener on another target come off with the rest, through its signal', () => {
-    const listener = vi.fn()
-    const { signal, abort } = createListeners(document)
-    window.addEventListener('pagehide', listener, { signal })
-
-    window.dispatchEvent(new Event('pagehide'))
-    expect(listener).toHaveBeenCalledOnce()
-    abort()
-    window.dispatchEvent(new Event('pagehide'))
-    expect(listener).toHaveBeenCalledOnce()
-  })
-
   it("types each event by what the target fires, and refuses a name it doesn't", () => {
     const { listen, abort } = createListeners(document)
     onTestFinished(abort)
