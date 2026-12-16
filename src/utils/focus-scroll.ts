@@ -53,36 +53,43 @@ export const onFocusScrollEnd = (
       ? pageMovesElement
       : target !== null && ancestors.has(target)
   let frame: number | undefined
-  const trackScroll = ({ target }: Event) => {
-    if (movesElement(target)) scrolling.add(target)
-  }
-  const endScroll = ({ target }: Event) => {
-    if (!movesElement(target)) return
-    scrolling.delete(target)
-    if (scrolling.size > 0) return
-    // A browser can run nested scrolls in turn, so wait out the next frame's
-    // scroll steps for one to start: `scrollend` fires ahead of this frame's.
-    if (frame !== undefined) cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        if (scrolling.size === 0) finish()
-      })
-    })
-  }
   const finish = () => {
     cancel()
     callback()
   }
   const timeout = setTimeout(finish, SMOOTH_SCROLL_MAX_MS)
+  const controller = new AbortController()
   // Captured, since a scroll container's `scroll` and `scrollend` don't bubble
   // up to the window the way the page's own do.
-  window.addEventListener('scroll', trackScroll, { capture: true })
-  window.addEventListener('scrollend', endScroll, { capture: true })
+  const options = { capture: true, signal: controller.signal }
+  window.addEventListener(
+    'scroll',
+    ({ target }) => {
+      if (movesElement(target)) scrolling.add(target)
+    },
+    options
+  )
+  window.addEventListener(
+    'scrollend',
+    ({ target }) => {
+      if (!movesElement(target)) return
+      scrolling.delete(target)
+      if (scrolling.size > 0) return
+      // A browser can run nested scrolls in turn, so wait out the next frame's
+      // scroll steps for one to start: `scrollend` fires ahead of this frame's.
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (scrolling.size === 0) finish()
+        })
+      })
+    },
+    options
+  )
   const cancel = () => {
     clearTimeout(timeout)
     if (frame !== undefined) cancelAnimationFrame(frame)
-    window.removeEventListener('scroll', trackScroll, { capture: true })
-    window.removeEventListener('scrollend', endScroll, { capture: true })
+    controller.abort()
   }
   return cancel
 }

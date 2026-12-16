@@ -18,13 +18,15 @@
  * ```
  */
 export const onAppLeave = (callback: () => void) => {
-  const onVisibilityChange = () => {
-    if (document.visibilityState === 'hidden') callback()
-  }
-  document.addEventListener('visibilitychange', onVisibilityChange)
-  window.addEventListener('pagehide', callback)
-  return () => {
-    document.removeEventListener('visibilitychange', onVisibilityChange)
-    window.removeEventListener('pagehide', callback)
-  }
+  const controller = new AbortController()
+  const { signal } = controller
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.visibilityState === 'hidden') callback()
+    },
+    { signal }
+  )
+  window.addEventListener('pagehide', callback, { signal })
+  return () => controller.abort()
 }

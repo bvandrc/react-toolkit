@@ -60,35 +60,37 @@ export const useAfterPress = () => {
       waitingRef.current = undefined
       waiting?.()
     }
-    const onPointerDown = () => {
-      isPressingRef.current = true
-      timer.clear()
-    }
-    const onPointerUp = () => {
-      if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
-    }
-    // The next task, so the click has reached its target before anything moves.
-    const onClick = () => {
-      if (isPressingRef.current) timer.start(finish, 0)
-    }
-
+    const controller = new AbortController()
     // Capture, so a handler that stops the event on its way down can't hide it.
-    const listeners = [
-      ['pointerdown', onPointerDown],
-      ['pointerup', onPointerUp],
-      ['pointercancel', finish],
-      ['click', onClick],
-    ] as const
-    for (const [type, listener] of listeners) {
-      document.addEventListener(type, listener, true)
-    }
+    const options = { capture: true, signal: controller.signal }
+    document.addEventListener(
+      'pointerdown',
+      () => {
+        isPressingRef.current = true
+        timer.clear()
+      },
+      options
+    )
+    document.addEventListener(
+      'pointerup',
+      () => {
+        if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
+      },
+      options
+    )
+    document.addEventListener('pointercancel', finish, options)
+    document.addEventListener(
+      'click',
+      () => {
+        // The next task, so the click has reached its target before anything
+        // moves.
+        if (isPressingRef.current) timer.start(finish, 0)
+      },
+      options
+    )
     // Unmounting drops a waiting call along with these, and `timer` clears its
     // own timeout.
-    return () => {
-      for (const [type, listener] of listeners) {
-        document.removeEventListener(type, listener, true)
-      }
-    }
+    return () => controller.abort()
   }, [timer])
 
   return useMemo(() => ({ run, cancel }), [run, cancel])

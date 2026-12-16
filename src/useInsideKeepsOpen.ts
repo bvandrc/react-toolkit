@@ -46,16 +46,19 @@ export const useInsideKeepsOpen = (
   const wasPressInsideRef = useRef(false)
 
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      wasPressInsideRef.current =
-        isNode(e.target) && !!insideRef.current?.contains(e.target)
-    }
+    const controller = new AbortController()
     // Radix listens on the popover's own document, so a field in another window needs the same.
     const ownerDocument = insideRef.current?.ownerDocument ?? document
-    // Capture, so a press is noted before anything it lands on can act on it.
-    ownerDocument.addEventListener('pointerdown', onPointerDown, true)
-    return () =>
-      ownerDocument.removeEventListener('pointerdown', onPointerDown, true)
+    ownerDocument.addEventListener(
+      'pointerdown',
+      ({ target }) => {
+        wasPressInsideRef.current =
+          isNode(target) && !!insideRef.current?.contains(target)
+      },
+      // Capture, so a press is noted before anything it lands on can act on it.
+      { capture: true, signal: controller.signal }
+    )
+    return () => controller.abort()
   }, [insideRef])
 
   return useCallback(
