@@ -7,7 +7,7 @@ Generic React hooks and helpers for browser UI behavior, published to npm as `@b
 Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from https://github.com/bvandrc/bvandrc-conventions and overwrites `conventions/` each time, so change a rule upstream.
 
 - @conventions/typescript.md — TypeScript/JavaScript language rules
-- @conventions/react.md — components, JSX, folder layout, and accessibility
+- @conventions/react.md — components, JSX, folder layout, event listeners, and accessibility
 - @conventions/ts-testing-all.md — every TypeScript suite: test IDs, naming, and assertions
 - @conventions/ts-unit-testing.md — unit test layout, naming, fixtures, and assertions
 - @conventions/all.md — every repo: branches, formatting, comments, testing, writing, and PR reviews
