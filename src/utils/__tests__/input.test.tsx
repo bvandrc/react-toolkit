@@ -6,6 +6,7 @@ import {
   clickOnActivationKey,
   clientPointOf,
   isComposing,
+  isLeavingTextEntry,
   isPrimaryPress,
   isTextEntry,
   nativeActivationKeys,
@@ -149,6 +150,24 @@ describe('isTextEntry', () => {
       document.body.append(element)
       expect(isTextEntry(element), html).toBe(expected)
     }
+  })
+})
+
+describe('isLeavingTextEntry', () => {
+  it('is true only when focus leaves a text field for something that takes no typing', () => {
+    const INPUT = buildElement('<input />')
+    const TEXTAREA = buildElement('<textarea></textarea>')
+    const BUTTON = buildElement('<button></button>')
+
+    for (const [target, relatedTarget, expected, label] of [
+      [INPUT, BUTTON, true, 'text field to a button'],
+      [INPUT, null, true, 'text field to nothing'],
+      [INPUT, TEXTAREA, false, 'text field to another, keeping the keyboard'],
+      [BUTTON, null, false, 'not from a text field'],
+    ] as const)
+      expect(isLeavingTextEntry({ target, relatedTarget }), label).toBe(
+        expected
+      )
   })
 })
 

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { useVisualViewportListener } from './useVisualViewportListener'
-import { isKeyboardClosing, isTextEntry } from './utils'
+import { isLeavingTextEntry, isTextEntry } from './utils'
 
 /** Where the on-screen keyboard is: up, gone, or sliding away. */
 export type KeyboardStatus = 'open' | 'closing' | 'closed'
@@ -63,7 +63,7 @@ export const useKeyboardStatus = (): KeyboardStatus => {
 
   useEffect(() => {
     const onFocusOut = (event: FocusEvent) => {
-      if (isKeyboardClosing(event))
+      if (isLeavingTextEntry(event))
         setStatus((prev) => (prev === 'open' ? 'closing' : prev))
     }
     // Back in a field before the keyboard got away: it stays up, and no
