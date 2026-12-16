@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { useVisualViewportListener } from './useVisualViewportListener'
-import { isLeavingTextEntry, isTextEntry } from './utils'
+import { createListeners, isLeavingTextEntry, isTextEntry } from './utils'
 
 /** Where the on-screen keyboard is: up, gone, or sliding away. */
 export type KeyboardStatus = 'open' | 'closing' | 'closed'
@@ -72,12 +72,10 @@ export const useKeyboardStatus = (): KeyboardStatus => {
       if (target instanceof Element && isTextEntry(target))
         setStatus((prev) => (prev === 'closing' ? 'open' : prev))
     }
-    document.addEventListener('focusout', onFocusOut)
-    document.addEventListener('focusin', onFocusIn)
-    return () => {
-      document.removeEventListener('focusout', onFocusOut)
-      document.removeEventListener('focusin', onFocusIn)
-    }
+    const { listen, abort } = createListeners(document)
+    listen('focusout', onFocusOut)
+    listen('focusin', onFocusIn)
+    return abort
   }, [])
 
   return status

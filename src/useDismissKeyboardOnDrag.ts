@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import {
   blurFocusedTextInput,
   clientPointOf,
+  createListeners,
   exceedsMoveThreshold,
   isTextEntry,
   type Point,
@@ -63,11 +64,9 @@ export const useDismissKeyboardOnDrag = (
     }
 
     // Passive: it only watches, so scrolling is never held up waiting on it.
-    el.addEventListener('touchstart', onTouchStart, { passive: true })
-    el.addEventListener('touchmove', onTouchMove, { passive: true })
-    return () => {
-      el.removeEventListener('touchstart', onTouchStart)
-      el.removeEventListener('touchmove', onTouchMove)
-    }
+    const { listen, abort } = createListeners(el, { passive: true })
+    listen('touchstart', onTouchStart)
+    listen('touchmove', onTouchMove)
+    return abort
   }, [ref, enabled])
 }
