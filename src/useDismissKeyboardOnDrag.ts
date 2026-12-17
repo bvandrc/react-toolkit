@@ -5,7 +5,12 @@
 
 import { useEffect } from 'react'
 
-import { blurFocusedTextInput, createListeners, isTextEntry } from './utils'
+import {
+  blurFocusedTextInput,
+  createListeners,
+  isTextEntry,
+  trackFingerDown,
+} from './utils'
 
 /**
  * While `enabled`, a drag that scrolls something inside `ref`'s element
@@ -45,17 +50,11 @@ export const useDismissKeyboardOnDrag = (
       capture: true,
       passive: true,
     })
-    let isFingerDown = false
-    const onTouch = (e: TouchEvent) => {
-      isFingerDown = e.touches.length > 0
-    }
-    listen('touchstart', onTouch)
-    listen('touchend', onTouch)
-    listen('touchcancel', onTouch)
+    const finger = trackFingerDown(document, { capture: true })
     listen('scroll', ({ target }) => {
       // Only a scroll the finger is making: not momentum after it lifts, nor
       // one made from script.
-      if (!isFingerDown) return
+      if (!finger.isDown()) return
       const el = ref.current
       const field = document.activeElement
       if (!(el && isTextEntry(field) && el.contains(field))) return
@@ -64,6 +63,9 @@ export const useDismissKeyboardOnDrag = (
       if (field.contains(target)) return
       blurFocusedTextInput(el)
     })
-    return abort
+    return () => {
+      finger.abort()
+      abort()
+    }
   }, [ref, enabled])
 }

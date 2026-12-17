@@ -50,6 +50,36 @@ export const exceedsMoveThreshold = (
 }
 
 /**
+ * Watches touches on `target`, telling whether any finger is down.
+ *
+ * Lets a scroll the finger is making be told apart from momentum after it
+ * lifts, or one made from script. The listeners are passive; `capture` runs
+ * them before the target's own. `abort` takes them off.
+ *
+ * @example
+ * ```ts
+ * const finger = trackFingerDown(document, { capture: true })
+ * listen('scroll', () => {
+ *   if (finger.isDown()) onUserScroll()
+ * })
+ * ```
+ */
+export const trackFingerDown = (
+  target: Document | HTMLElement,
+  { capture = false }: { capture?: boolean } = {}
+) => {
+  let isDown = false
+  const { listen, abort } = createListeners(target, { capture, passive: true })
+  const onTouch = (e: TouchEvent) => {
+    isDown = e.touches.length > 0
+  }
+  listen('touchstart', onTouch)
+  listen('touchend', onTouch)
+  listen('touchcancel', onTouch)
+  return { isDown: () => isDown, abort }
+}
+
+/**
  * Watches one-finger touches on `target`, telling whether the one in progress
  * is still a tap: down, and not moved past `TAP_MAX_MOVE_PX`.
  *
