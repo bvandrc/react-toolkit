@@ -8,15 +8,22 @@ import { useEffect, useState } from 'react'
 import { useVisualViewportListener } from './useVisualViewportListener'
 
 /** The sides of its anchor a Radix popover or menu can be placed on. */
-export const POPOVER_SIDES = ['top', 'right', 'bottom', 'left'] as const
+export const POPOVER_SIDES = new Set([
+  'top',
+  'right',
+  'bottom',
+  'left',
+] as const)
 
 /** A side of its anchor a Radix popover or menu can be placed on. */
-export type PopoverSide = (typeof POPOVER_SIDES)[number]
+export type PopoverSide =
+  typeof POPOVER_SIDES extends ReadonlySet<infer Side> ? Side : never
 
-const SIDES: ReadonlySet<string> = new Set(POPOVER_SIDES)
-
-const isPopoverSide = (side: string | undefined): side is PopoverSide =>
-  side !== undefined && SIDES.has(side)
+const isPopoverSide = (side: string | undefined): side is PopoverSide => {
+  // Any string, as Radix's attribute is.
+  const sides: ReadonlySet<string | undefined> = POPOVER_SIDES
+  return sides.has(side)
+}
 
 /**
  * Props for a Radix popover or menu's content that keep it on the side of its
