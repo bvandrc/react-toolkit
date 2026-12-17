@@ -15,11 +15,8 @@ export type PopoverSide = (typeof SIDES)[number]
 /** The sides of its anchor a Radix popover or menu can be placed on. */
 export const POPOVER_SIDES: ReadonlySet<PopoverSide> = new Set(SIDES)
 
-const isPopoverSide = (side: string | undefined): side is PopoverSide => {
-  // Widened to take any string, as Radix's attribute is.
-  const sides: ReadonlySet<string | undefined> = POPOVER_SIDES
-  return sides.has(side)
-}
+const isPopoverSide = (side: string | undefined): side is PopoverSide =>
+  SIDES.some((known) => known === side)
 
 /**
  * Props for a Radix popover or menu's content that keep it on the side of its
