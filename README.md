@@ -81,6 +81,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click, and tells what that press went down on. |
 | `usePressHold` | Detects a press held in place, for a long-press action. |
 | `exceedsMoveThreshold` | Whether a pointer has moved far enough from where it went down to stop being a press, by distance or per axis. `TAP_MAX_MOVE_PX` is the allowance the package's own gestures use. |
+| `useIsFingerDown` | A function telling whether any finger is down on the page right now, for a handler that acts differently mid-drag. |
 | `trackFingerDown` | Watches touches on an element or the document, telling whether any finger is down. |
 | `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, and when it turns into a drag. |
 | `usePressToggle` | Active state a tap, click, Enter, or Space toggles, for something hover or focus can also open, like a tooltip. For a trigger inside a link or control, pass `pointerTypes` (like `['touch']`) so only those presses toggle. |
