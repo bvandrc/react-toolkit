@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { render, screen } from '@testing-library/react'
+import type { Popover } from 'radix-ui'
 
 import { mockResizeObserver, mockVisualViewport } from '@/test-support'
-import { useKeptPopoverSide } from '../useKeptPopoverSide'
+import { type PopoverSide, useKeptPopoverSide } from '../useKeptPopoverSide'
 
 const CONTENT = 'content'
 
@@ -69,5 +70,12 @@ describe('useKeptPopoverSide', () => {
     reportResize()
     setOpen(false)
     expect(getProps(), 'closed').toEqual({ avoidCollisions: true })
+  })
+
+  it("names the same sides Radix's content takes", () => {
+    // Checked by the type checker, so Radix adding or renaming one fails it.
+    expectTypeOf<PopoverSide>().toEqualTypeOf<
+      NonNullable<Popover.PopoverContentProps['side']>
+    >()
   })
 })
