@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react'
+import { createEvent, fireEvent } from '@testing-library/react'
 
 import { buildTouchAt, touchAndMove } from '@/test-support'
 import {
@@ -203,5 +203,23 @@ describe('trackTap', () => {
 
     expect(tap.isTap()).toBe(false)
     expect(tap.getStart(), 'no one place it went down').toBeNull()
+  })
+
+  it('tells how long a touch rested before it turned into a drag', () => {
+    const { target, tap } = createTracker()
+    const touchStart = createEvent.touchStart(target, buildTouchAt(FINGER))
+    const touchMove = createEvent.touchMove(
+      target,
+      buildTouchAt({ ...FINGER, clientY: 100 })
+    )
+    // A test DOM stamps both with the same moment, where a browser's are apart.
+    Object.defineProperty(touchMove, 'timeStamp', {
+      value: touchStart.timeStamp + 400,
+    })
+
+    fireEvent(target, touchStart)
+    expect(tap.getRestMs(), 'still a tap').toBeNull()
+    fireEvent(target, touchMove)
+    expect(tap.getRestMs(), 'once a drag').toBe(400)
   })
 })

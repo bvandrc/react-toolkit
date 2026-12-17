@@ -60,24 +60,13 @@ export const useDismissKeyboardOnDrag = (
       passive: true,
     })
     const finger = trackFingerDown(document, { capture: true })
-    // Whether the touch under way began moving soon enough to be a scroll,
-    // rather than a long press.
-    let isScrollingTouch = false
-    let touchStartedAt = 0
-    listen('touchstart', ({ timeStamp }) => {
-      touchStartedAt = timeStamp
-      isScrollingTouch = false
-    })
-    const tap = trackTap(document, {
-      capture: true,
-      onDrag: ({ timeStamp }) => {
-        isScrollingTouch = timeStamp - touchStartedAt <= SCROLL_START_MAX_MS
-      },
-    })
+    const tap = trackTap(document, { capture: true })
     listen('scroll', ({ target }) => {
       // Only a scroll the finger is making: not momentum after it lifts, one
       // made from script, or one following a long press.
-      if (!(finger.isDown() && isScrollingTouch)) return
+      const restMs = tap.getRestMs()
+      if (!finger.isDown() || restMs === null || restMs > SCROLL_START_MAX_MS)
+        return
       const el = ref.current
       const field = document.activeElement
       if (!(el && isTextEntry(field) && el.contains(field))) return
