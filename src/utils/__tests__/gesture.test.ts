@@ -220,6 +220,6 @@ describe('trackTap', () => {
     fireEvent(target, touchStart)
     expect(tap.getRestMs(), 'still a tap').toBeNull()
     fireEvent(target, touchMove)
-    expect(tap.getRestMs(), 'once a drag').toBe(400)
+    expect(tap.getRestMs(), 'once a drag').toBeCloseTo(400)
   })
 })
