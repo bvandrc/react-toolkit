@@ -65,6 +65,7 @@
   },
   "dependencies": {
     "es-toolkit": "^1",
+    "ts-extras": "^2",
     "type-fest": "^5",
     "usehooks-ts": "^3"
   },
@@ -109,7 +110,6 @@
     "react-dom": "^19",
     "tab-election": "^4",
     "tailwindcss": "^4",
-    "ts-extras": "^2",
     "tsdown": "^0.23",
     "typescript": "^7",
     "vitest": "^5"

@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { setHas } from 'ts-extras'
 
 import { useVisualViewportListener } from './useVisualViewportListener'
 
@@ -14,9 +15,6 @@ export type PopoverSide = (typeof SIDES)[number]
 
 /** The sides of its anchor a Radix popover or menu can be placed on. */
 export const POPOVER_SIDES: ReadonlySet<PopoverSide> = new Set(SIDES)
-
-const isPopoverSide = (side: string | undefined): side is PopoverSide =>
-  SIDES.some((known) => known === side)
 
 /**
  * Props for a Radix popover or menu's content that keep it on the side of its
@@ -66,7 +64,7 @@ export const useKeptPopoverSide = (
       }
       // Radix marks the side it placed the content on.
       const side = content.dataset.side
-      if (isPopoverSide(side)) setKeptSide(side)
+      if (setHas(POPOVER_SIDES, side)) setKeptSide(side)
     })
     observer.observe(content)
     return () => observer.disconnect()
