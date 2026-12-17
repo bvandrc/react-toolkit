@@ -66,6 +66,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useFocusReturn` | Returns focus to what had it when a dialog opened. Fits a Radix dialog's `onCloseAutoFocus`. |
 | `useTouchKeepsFocus` | Keeps focus in a text field while a menu or popover opened by touch is used, so the on-screen keyboard stays up. Fits Radix's `onOpenAutoFocus`. |
 | `useInsideKeepsOpen` | Keeps a popover or menu open when a press or focus lands in an element outside it that belongs with it, like the field it drops from, even when the press removes what it landed on. Fits Radix's `onInteractOutside`. |
+| `useKeptPopoverSide` | Keeps a Radix popover on the side of its anchor it's on while only its own size changes, as a list narrowing while it's typed into does, rather than letting it hop to the other side. |
 | `useFocusVisibleOpen` | Open state for something keyboard focus opens, like a tooltip, waiting until the scroll that focus brings has finished. |
 | `useTooltipFocusOpen` | `useFocusVisibleOpen` fitted to a Radix tooltip, replacing Radix's own focus open, which a scrolled-to trigger loses. Takes the tooltip's other open state, like `usePressToggle`'s. |
 | `blurFocusedTextInput` | Blurs the focused text field, closing the on-screen keyboard. |
