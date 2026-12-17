@@ -15,6 +15,17 @@ export default defineConfig({
   // Unbundled, so a consumer's bundler tree-shakes per module rather than
   // through one file.
   unbundle: true,
+  deps: {
+    // Bundled rather than depended on, so a consumer installs nothing more for
+    // a helper or two.
+    onlyBundle: ['ts-extras'],
+  },
+  outputOptions: {
+    // A bundled dependency's modules go under `vendor/`, not the `node_modules/`
+    // path they'd otherwise keep, which some tools skip.
+    entryFileNames: (chunk) =>
+      `${chunk.name.replace(/^node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?/, 'vendor/')}.mjs`,
+  },
   dts: true,
   clean: true,
 })
