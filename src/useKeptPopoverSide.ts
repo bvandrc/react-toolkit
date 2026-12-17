@@ -7,15 +7,13 @@ import { useEffect, useState } from 'react'
 
 import { useVisualViewportListener } from './useVisualViewportListener'
 
-/** A side of its anchor a Radix popover or menu can be placed on. */
-export type PopoverSide = 'top' | 'right' | 'bottom' | 'left'
+/** The sides of its anchor a Radix popover or menu can be placed on. */
+export const POPOVER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 
-const SIDES: ReadonlySet<string> = new Set<PopoverSide>([
-  'top',
-  'right',
-  'bottom',
-  'left',
-])
+/** A side of its anchor a Radix popover or menu can be placed on. */
+export type PopoverSide = (typeof POPOVER_SIDES)[number]
+
+const SIDES: ReadonlySet<string> = new Set(POPOVER_SIDES)
 
 const isPopoverSide = (side: string | undefined): side is PopoverSide =>
   side !== undefined && SIDES.has(side)
