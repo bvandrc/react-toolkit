@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen } from '@testing-library/react'
 
-import { touchAndMove } from '@/test-support'
+import { buildTouchAt, touchAndMove } from '@/test-support'
 import { useDismissKeyboardOnDrag } from '../useDismissKeyboardOnDrag'
 
 const T_IDS = {
@@ -57,6 +57,24 @@ const dragOn = (target: Element) =>
     { clientX: 50, clientY: 270 }
   )
 
+/** A finger put down on `target` and held `restMs` before moving up, as a long press moving the caret is. */
+const longPressAndMove = (target: Element, restMs: number) => {
+  const touchStart = createEvent.touchStart(
+    target,
+    buildTouchAt({ clientX: 50, clientY: 300 })
+  )
+  const touchMove = createEvent.touchMove(
+    target,
+    buildTouchAt({ clientX: 50, clientY: 270 })
+  )
+  // A test DOM stamps both with the same moment, where a browser's are apart.
+  Object.defineProperty(touchMove, 'timeStamp', {
+    value: touchStart.timeStamp + restMs,
+  })
+  fireEvent(target, touchStart)
+  fireEvent(target, touchMove)
+}
+
 describe('useDismissKeyboardOnDrag', () => {
   it('leaves the field for its box once a drag scrolls it', () => {
     const { box, scrollArea } = renderTyping()
@@ -108,6 +126,15 @@ describe('useDismissKeyboardOnDrag', () => {
 
     dragOn(outside)
     fireEvent.scroll(outside)
+
+    expect(field).toHaveFocus()
+  })
+
+  it('keeps the field through a long press whose drag the box scrolls to follow, as moving the caret does', () => {
+    const { field, scrollArea } = renderTyping()
+
+    longPressAndMove(field, 500)
+    fireEvent.scroll(scrollArea)
 
     expect(field).toHaveFocus()
   })
