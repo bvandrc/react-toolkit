@@ -9,16 +9,8 @@ import {
   blurFocusedTextInput,
   createListeners,
   isTextEntry,
-  trackFingerDown,
-  trackTap,
+  trackScrollingDrag,
 } from './utils'
-
-/**
- * How long a finger can rest before moving and still be scrolling. A browser
- * takes a finger held about this long as a long press, which moves the caret
- * or a selection rather than scrolling.
- */
-const SCROLL_START_MAX_MS = 300
 
 /**
  * While `enabled`, a drag that scrolls something inside `ref`'s element
@@ -59,14 +51,9 @@ export const useDismissKeyboardOnDrag = (
       capture: true,
       passive: true,
     })
-    const finger = trackFingerDown(document, { capture: true })
-    const tap = trackTap(document, { capture: true })
+    const drag = trackScrollingDrag(document, { capture: true })
     listen('scroll', ({ target }) => {
-      // Only a scroll the finger is making: not momentum after it lifts, one
-      // made from script, or one following a long press.
-      const restMs = tap.getRestMs()
-      if (!finger.isDown() || restMs === null || restMs > SCROLL_START_MAX_MS)
-        return
+      if (!drag.isScrollingDrag()) return
       const el = ref.current
       const field = document.activeElement
       if (!(el && isTextEntry(field) && el.contains(field))) return
@@ -76,8 +63,7 @@ export const useDismissKeyboardOnDrag = (
       blurFocusedTextInput(el)
     })
     return () => {
-      finger.abort()
-      tap.abort()
+      drag.abort()
       abort()
     }
   }, [ref, enabled])

@@ -84,6 +84,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useIsFingerDown` | A function telling whether any finger is down on the page right now, for a handler that acts differently mid-drag. |
 | `trackFingerDown` | Watches touches on an element or the document, telling whether any finger is down. |
 | `trackPress` | Watches presses on an element or the document until each is over -- past its click, or until the finger lifts from a touch that turned into a scroll -- telling what the one under way went down on. Works outside React. |
+| `trackScrollingDrag` | Watches touches on an element or the document, telling whether a finger is dragging the page right now -- not momentum after it lifts, or the browser following a long press. |
 | `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, when it turns into a drag, and how long it rested first. |
 | `usePressToggle` | Active state a tap, click, Enter, or Space toggles, for something hover or focus can also open, like a tooltip. For a trigger inside a link or control, pass `pointerTypes` (like `['touch']`) so only those presses toggle. |
 

@@ -167,6 +167,48 @@ export const trackTap = (
   }
 }
 
+/**
+ * How long a finger can rest before moving and still be scrolling. A browser
+ * takes a finger held about this long as a long press, which moves the caret
+ * or a selection rather than scrolling.
+ */
+const SCROLL_START_MAX_MS = 300
+
+/**
+ * Watches touches on `target`, telling whether a finger is dragging the page
+ * right now: down, and moved off soon after it touched.
+ *
+ * Lets a scroll the user is making be told apart from momentum after the
+ * finger lifts, one made from script, and one the browser makes to follow a
+ * long press moving the caret or a selection. The listeners are passive;
+ * `capture` runs them before the target's own. `abort` takes them off.
+ *
+ * @example
+ * ```ts
+ * const drag = trackScrollingDrag(document, { capture: true })
+ * listen('scroll', () => {
+ *   if (drag.isScrollingDrag()) onUserScroll()
+ * })
+ * ```
+ */
+export const trackScrollingDrag = (
+  target: Document | HTMLElement,
+  { capture = false }: { capture?: boolean } = {}
+) => {
+  const finger = trackFingerDown(target, { capture })
+  const tap = trackTap(target, { capture })
+  return {
+    isScrollingDrag: () => {
+      const restMs = tap.getRestMs()
+      return finger.isDown() && restMs !== null && restMs <= SCROLL_START_MAX_MS
+    },
+    abort: () => {
+      finger.abort()
+      tap.abort()
+    },
+  }
+}
+
 /** How long after release a press that never clicks is taken to be over. */
 const NO_CLICK_TIMEOUT_MS = 500
 

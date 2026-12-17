@@ -6,6 +6,7 @@ import {
   type MoveThreshold,
   trackFingerDown,
   trackPress,
+  trackScrollingDrag,
   trackTap,
 } from '../gesture'
 
@@ -221,5 +222,48 @@ describe('trackTap', () => {
     expect(tap.getRestMs(), 'still a tap').toBeNull()
     fireEvent(target, touchMove)
     expect(tap.getRestMs(), 'once a drag').toBeCloseTo(400)
+  })
+})
+
+describe('trackScrollingDrag', () => {
+  const FINGER = { clientX: 50, clientY: 300 }
+  const createTracker = () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const drag = trackScrollingDrag(target)
+    onTestFinished(drag.abort)
+    return { target, drag }
+  }
+  const touchAndMoveAfter = (target: Element, restMs: number) => {
+    const touchStart = createEvent.touchStart(target, buildTouchAt(FINGER))
+    const touchMove = createEvent.touchMove(
+      target,
+      buildTouchAt({ ...FINGER, clientY: 100 })
+    )
+    // A test DOM stamps both with the same moment, where a browser's are apart.
+    Object.defineProperty(touchMove, 'timeStamp', {
+      value: touchStart.timeStamp + restMs,
+    })
+    fireEvent(target, touchStart)
+    fireEvent(target, touchMove)
+  }
+
+  it('is a scrolling drag from a quick move until the finger lifts', () => {
+    const { target, drag } = createTracker()
+
+    fireEvent.touchStart(target, buildTouchAt(FINGER))
+    expect(drag.isScrollingDrag(), 'still a tap').toBe(false)
+    touchAndMoveAfter(target, 50)
+    expect(drag.isScrollingDrag(), 'moving').toBe(true)
+
+    fireEvent.touchEnd(target, { touches: [] })
+    expect(drag.isScrollingDrag(), 'lifted, as momentum goes on').toBe(false)
+  })
+
+  it('never takes a long press that then moves for a scrolling drag', () => {
+    const { target, drag } = createTracker()
+
+    touchAndMoveAfter(target, 500)
+
+    expect(drag.isScrollingDrag()).toBe(false)
   })
 })
