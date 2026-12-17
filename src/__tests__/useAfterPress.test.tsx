@@ -39,7 +39,7 @@ describe('useAfterPress', () => {
     expect(onRun, 'clicked').toHaveBeenCalledOnce()
   })
 
-  it('runs as soon as the press is cancelled, as when a touch turns into a scroll', () => {
+  it('runs as soon as a press with no finger down is cancelled', () => {
     const { result } = renderHook(() => useAfterPress())
     pressDown()
 
@@ -47,6 +47,22 @@ describe('useAfterPress', () => {
     fireEvent.pointerCancel(document.body)
 
     expect(onRun).toHaveBeenCalledOnce()
+  })
+
+  it('waits for the finger to lift from a touch that turned into a scroll', () => {
+    const { result } = renderHook(() => useAfterPress())
+    pressDown()
+    fireEvent.touchStart(document.body, {
+      touches: [{ clientX: 0, clientY: 0 }],
+    })
+    // The browser taking the touch over to scroll.
+    fireEvent.pointerCancel(document.body)
+
+    result.current.run(onRun)
+    expect(onRun, 'scrolling').not.toHaveBeenCalled()
+
+    fireEvent.touchEnd(document.body, { touches: [] })
+    expect(onRun, 'lifted').toHaveBeenCalledOnce()
   })
 
   it('runs a while after a release that never clicks', () => {
