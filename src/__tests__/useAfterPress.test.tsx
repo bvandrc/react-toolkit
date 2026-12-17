@@ -105,6 +105,20 @@ describe('useAfterPress', () => {
     expect(onRun, 'unmounted').not.toHaveBeenCalled()
   })
 
+  it('gives the node the press under way went down on, until it finishes', () => {
+    const { result } = renderHook(() => useAfterPress())
+    const button = document.body.appendChild(document.createElement('button'))
+    expect(result.current.pressTarget(), 'before the press').toBeNull()
+
+    fireEvent.pointerDown(button)
+    expect(result.current.pressTarget(), 'pressing').toBe(button)
+
+    fireEvent.pointerUp(button)
+    fireEvent.click(button)
+    vi.advanceTimersByTime(0)
+    expect(result.current.pressTarget(), 'clicked').toBeNull()
+  })
+
   it('keeps its functions across renders', () => {
     // A consumer may list them as effect or callback dependencies.
     const { result, rerender } = renderHook(() => useAfterPress())

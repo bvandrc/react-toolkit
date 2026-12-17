@@ -78,7 +78,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 
 | Export | What it does |
 | --- | --- |
-| `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click. |
+| `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click, and tells what that press went down on. |
 | `usePressHold` | Detects a press held in place, for a long-press action. |
 | `exceedsMoveThreshold` | Whether a pointer has moved far enough from where it went down to stop being a press, by distance or per axis. `TAP_MAX_MOVE_PX` is the allowance the package's own gestures use. |
 | `trackFingerDown` | Watches touches on an element or the document, telling whether any finger is down. |
