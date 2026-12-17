@@ -6,7 +6,7 @@
 import { isNotNil } from 'es-toolkit'
 import type { RequireAtLeastOne } from 'type-fest'
 
-import { clientPointOf } from './input'
+import { clientPointOf, isNode } from './input'
 import type { Point } from './layout'
 import { createListeners } from './listeners'
 
@@ -127,4 +127,85 @@ export const trackTap = (
     onDrag?.(e)
   })
   return { isTap: () => isStillTap, getStart: () => start, abort }
+}
+
+/** How long after release a press that never clicks is taken to be over. */
+const NO_CLICK_TIMEOUT_MS = 500
+
+/**
+ * Watches presses on `target`, from the pointer going down until the press is
+ * over, and calls `onEnd` as each one ends.
+ *
+ * A press ends the task after the click it ends in, which a tap only sends
+ * once the finger lifts, so the click has reached its target first. A touch
+ * that turns into a scroll ends once the finger lifts, and any other
+ * `pointercancel` ends it straight away. A release that never clicks ends
+ * half a second later. `target()` gives the node the press under way went
+ * down on, or null between presses. `capture` runs the listeners before the
+ * target's own, so one that stops the event can't hide it. `abort` takes them
+ * off and drops a pending end.
+ *
+ * @example
+ * ```ts
+ * const press = trackPress(document, { capture: true, onEnd: applyLayout })
+ * if (!press.isPressing()) applyLayout()
+ * ```
+ */
+export const trackPress = (
+  target: Document | HTMLElement,
+  { capture = false, onEnd }: { capture?: boolean; onEnd?: () => void } = {}
+) => {
+  let pressTarget: Node | null = null
+  let isPressing = false
+  // Set once a touch turns into a scroll, which then ends as it lifts.
+  let isScrolling = false
+  let endTimeout: ReturnType<typeof setTimeout> | undefined
+
+  const clearEnd = () => clearTimeout(endTimeout)
+  const end = () => {
+    clearEnd()
+    isPressing = false
+    isScrolling = false
+    pressTarget = null
+    onEnd?.()
+  }
+  const endIn = (ms: number) => {
+    clearEnd()
+    endTimeout = setTimeout(end, ms)
+  }
+
+  const { listen, abort } = createListeners(target, { capture })
+  const finger = trackFingerDown(target, { capture })
+  listen('pointerdown', (e) => {
+    clearEnd()
+    isPressing = true
+    isScrolling = false
+    pressTarget = isNode(e.target) ? e.target : null
+  })
+  listen('pointerup', () => {
+    if (isPressing) endIn(NO_CLICK_TIMEOUT_MS)
+  })
+  listen('pointercancel', () => {
+    if (!isPressing) return
+    if (finger.isDown()) isScrolling = true
+    else end()
+  })
+  const onLift = (e: TouchEvent) => {
+    if (isScrolling && e.touches.length === 0) end()
+  }
+  listen('touchend', onLift)
+  listen('touchcancel', onLift)
+  listen('click', () => {
+    if (isPressing) endIn(0)
+  })
+
+  return {
+    isPressing: () => isPressing,
+    target: () => pressTarget,
+    abort: () => {
+      clearEnd()
+      finger.abort()
+      abort()
+    },
+  }
 }

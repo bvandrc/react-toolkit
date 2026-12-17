@@ -5,6 +5,7 @@ import {
   exceedsMoveThreshold,
   type MoveThreshold,
   trackFingerDown,
+  trackPress,
   trackTap,
 } from '../gesture'
 
@@ -51,6 +52,93 @@ describe('trackFingerDown', () => {
 
     fireEvent.touchCancel(target, { touches: [] })
     expect(finger.isDown(), 'all lifted').toBe(false)
+  })
+})
+
+describe('trackPress', () => {
+  /** Longer than a press with no click is ever held for. */
+  const PAST_NO_CLICK_TIMEOUT_MS = 1000
+  const onEnd = vi.fn()
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  const createPress = () => {
+    const press = trackPress(document, { onEnd })
+    onTestFinished(press.abort)
+    return press
+  }
+
+  it('ends the task after the click the press ends in, not at the release', () => {
+    const press = createPress()
+    fireEvent.pointerDown(document.body)
+    expect(press.isPressing(), 'down').toBe(true)
+
+    fireEvent.pointerUp(document.body)
+    fireEvent.click(document.body)
+    expect(onEnd, 'clicking').not.toHaveBeenCalled()
+    vi.advanceTimersByTime(0)
+
+    expect(onEnd, 'clicked').toHaveBeenCalledOnce()
+    expect(press.isPressing(), 'clicked').toBe(false)
+  })
+
+  it('ends straight away on a cancel with no finger down', () => {
+    createPress()
+    fireEvent.pointerDown(document.body)
+
+    fireEvent.pointerCancel(document.body)
+
+    expect(onEnd).toHaveBeenCalledOnce()
+  })
+
+  it('ends once the finger lifts from a touch that turned into a scroll', () => {
+    createPress()
+    fireEvent.pointerDown(document.body)
+    fireEvent.touchStart(document.body, {
+      touches: [{ clientX: 0, clientY: 0 }],
+    })
+    // The browser taking the touch over to scroll.
+    fireEvent.pointerCancel(document.body)
+    expect(onEnd, 'scrolling').not.toHaveBeenCalled()
+
+    fireEvent.touchEnd(document.body, { touches: [] })
+
+    expect(onEnd, 'lifted').toHaveBeenCalledOnce()
+  })
+
+  it('ends a while after a release that never clicks', () => {
+    createPress()
+    fireEvent.pointerDown(document.body)
+
+    fireEvent.pointerUp(document.body)
+    vi.advanceTimersByTime(PAST_NO_CLICK_TIMEOUT_MS)
+
+    expect(onEnd).toHaveBeenCalledOnce()
+  })
+
+  it('gives the node the press went down on, until it ends', () => {
+    const press = createPress()
+    const button = document.body.appendChild(document.createElement('button'))
+    expect(press.target(), 'before the press').toBeNull()
+
+    fireEvent.pointerDown(button)
+    expect(press.target(), 'pressing').toBe(button)
+
+    fireEvent.pointerCancel(button)
+    expect(press.target(), 'ended').toBeNull()
+  })
+
+  it('drops a pending end once aborted', () => {
+    const press = createPress()
+    fireEvent.pointerDown(document.body)
+    fireEvent.pointerUp(document.body)
+
+    press.abort()
+    vi.advanceTimersByTime(PAST_NO_CLICK_TIMEOUT_MS)
+
+    expect(onEnd).not.toHaveBeenCalled()
   })
 })
 

@@ -2,9 +2,6 @@ import { fireEvent, renderHook } from '@testing-library/react'
 
 import { useAfterPress } from '../useAfterPress'
 
-/** Longer than a press with no click is ever held for. */
-const PAST_NO_CLICK_TIMEOUT_MS = 1000
-
 describe('useAfterPress', () => {
   const onRun = vi.fn()
 
@@ -39,43 +36,6 @@ describe('useAfterPress', () => {
     expect(onRun, 'clicked').toHaveBeenCalledOnce()
   })
 
-  it('runs as soon as a press with no finger down is cancelled', () => {
-    const { result } = renderHook(() => useAfterPress())
-    pressDown()
-
-    result.current.run(onRun)
-    fireEvent.pointerCancel(document.body)
-
-    expect(onRun).toHaveBeenCalledOnce()
-  })
-
-  it('waits for the finger to lift from a touch that turned into a scroll', () => {
-    const { result } = renderHook(() => useAfterPress())
-    pressDown()
-    fireEvent.touchStart(document.body, {
-      touches: [{ clientX: 0, clientY: 0 }],
-    })
-    // The browser taking the touch over to scroll.
-    fireEvent.pointerCancel(document.body)
-
-    result.current.run(onRun)
-    expect(onRun, 'scrolling').not.toHaveBeenCalled()
-
-    fireEvent.touchEnd(document.body, { touches: [] })
-    expect(onRun, 'lifted').toHaveBeenCalledOnce()
-  })
-
-  it('runs a while after a release that never clicks', () => {
-    const { result } = renderHook(() => useAfterPress())
-    pressDown()
-
-    result.current.run(onRun)
-    fireEvent.pointerUp(document.body)
-    vi.advanceTimersByTime(PAST_NO_CLICK_TIMEOUT_MS)
-
-    expect(onRun).toHaveBeenCalledOnce()
-  })
-
   it('runs only the latest of several calls made during one press', () => {
     const onEarlierRun = vi.fn()
     const { result } = renderHook(() => useAfterPress())
@@ -103,20 +63,6 @@ describe('useAfterPress', () => {
     unmount()
     fireEvent.pointerCancel(document.body)
     expect(onRun, 'unmounted').not.toHaveBeenCalled()
-  })
-
-  it('gives the node the press under way went down on, until it finishes', () => {
-    const { result } = renderHook(() => useAfterPress())
-    const button = document.body.appendChild(document.createElement('button'))
-    expect(result.current.pressTarget(), 'before the press').toBeNull()
-
-    fireEvent.pointerDown(button)
-    expect(result.current.pressTarget(), 'pressing').toBe(button)
-
-    fireEvent.pointerUp(button)
-    fireEvent.click(button)
-    vi.advanceTimersByTime(0)
-    expect(result.current.pressTarget(), 'clicked').toBeNull()
   })
 
   it('keeps its functions across renders', () => {
