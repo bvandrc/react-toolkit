@@ -114,9 +114,9 @@ export const trackFingerDown = (
  * tell which way it went. `getRestMs` gives how long the latest one rested
  * before it turned into a drag, or null while it's still a tap: a browser
  * takes a finger that rests a while before moving as a long press, moving
- * the caret or a selection rather than scrolling. The listeners are passive, so they never hold up
- * scrolling; `capture` runs them before the target's own. `abort` takes them
- * off.
+ * the caret or a selection rather than scrolling. The listeners are passive,
+ * so they never hold up scrolling; `capture` runs them before the target's
+ * own. `abort` takes them off.
  *
  * @example
  * ```ts

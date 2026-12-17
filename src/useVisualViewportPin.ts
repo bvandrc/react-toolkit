@@ -12,9 +12,9 @@ import { useVisualViewportListener } from './useVisualViewportListener'
 import {
   createListeners,
   isInView,
-  isLeavingTextEntry,
   isTextEntry,
   opensKeyboard,
+  trackKeyboard,
   trackTap,
 } from './utils'
 
@@ -62,9 +62,9 @@ export const useVisualViewportPin = (
   ref: React.MutableRefObject<HTMLElement | null>,
   enabled: boolean
 ) => {
-  // Set while the keyboard slides away, until the viewport reports it gone,
-  // so a scroll in between doesn't shrink the element back.
-  const isKeyboardLeavingRef = useRef(false)
+  // Where the keyboard is: the element stays at full height while it slides
+  // away, so a scroll in between doesn't shrink the element back.
+  const keyboardRef = useRef<ReturnType<typeof trackKeyboard> | null>(null)
   const { scrollIntoView } = useScrollIntoView({ scrollBehavior: 'smooth' })
 
   const reposition = useCallback(() => {
@@ -77,7 +77,9 @@ export const useVisualViewportPin = (
       ? `translateY(${viewport.offsetTop}px)`
       : ''
     el.style.height =
-      viewport && !isKeyboardLeavingRef.current ? `${viewport.height}px` : ''
+      viewport && keyboardRef.current?.status() !== 'closing'
+        ? `${viewport.height}px`
+        : ''
   }, [enabled, ref])
 
   // A portal (Radix's included) may attach the element after this hook's own
@@ -99,8 +101,6 @@ export const useVisualViewportPin = (
   // Subscribed whether or not `enabled`, since `reposition` already does
   // nothing while it isn't.
   useVisualViewportListener('resize', () => {
-    // The keyboard has finished opening or closing.
-    isKeyboardLeavingRef.current = false
     reposition()
     if (!enabled) return
     // The field it opened for, which no page scroll brought into view.
@@ -113,10 +113,14 @@ export const useVisualViewportPin = (
 
   useEffect(() => {
     if (!enabled) return
+    // Grows back as soon as focus leaves typing, and shrinks again if it
+    // comes back first. Ahead of a field's own handlers, so a blur handler
+    // sees the element at its full height already.
+    const keyboard = trackKeyboard({ onChange: reposition })
+    keyboardRef.current = keyboard
     reposition()
 
-    // Capture throughout, so these run before a field's own handlers: a blur
-    // handler sees the element at its full height already.
+    // Capture, so these run before a field's own handlers.
     const tapListeners = trackTap(document, { capture: true })
     // Not passive: it cancels the tap's own focusing.
     const { listen, abort } = createListeners(document, { capture: true })
@@ -143,27 +147,11 @@ export const useVisualViewportPin = (
       // Cancelling the touch cancels the click it would have made too.
       target.click()
     })
-    listen('focusout', (e) => {
-      const el = ref.current
-      if (!(el && isLeavingTextEntry(e) && el.contains(e.target as Node)))
-        return
-      isKeyboardLeavingRef.current = true
-      el.style.height = ''
-    })
-    // Focus back in a field before the keyboard got to leave, as when a
-    // button the field hands focus back to is tapped, keeps it up: shrink
-    // again, since no resize is coming to do it.
-    listen('focusin', ({ target }) => {
-      if (!(isKeyboardLeavingRef.current && opensKeyboard(target))) return
-      if (!ref.current?.contains(target)) return
-      isKeyboardLeavingRef.current = false
-      reposition()
-    })
-
     return () => {
       tapListeners.abort()
       abort()
-      isKeyboardLeavingRef.current = false
+      keyboard.abort()
+      keyboardRef.current = null
       if (ref.current) unpin(ref.current)
     }
   }, [enabled, reposition, ref])

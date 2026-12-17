@@ -98,6 +98,8 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `isTextEntry` | Whether an element takes typed text. |
 | `isLeavingTextEntry` | Whether a `focusout` moves focus off typing, sending an on-screen keyboard away before the viewport reports it gone. |
 | `opensKeyboard` | Whether focusing an element brings up an on-screen keyboard: it takes typed text, and isn't a date or time picker. |
+| `isKeyboardOpen` | Whether the visible part of the screen is short enough to mean an on-screen keyboard is up. |
+| `trackKeyboard` | Watches where focus goes, telling whether the on-screen keyboard is `'open'`, `'closing'`, or `'closed'`. Works outside React. |
 | `isNode` | Whether an event's target is a DOM node, including one from another window or iframe, where `instanceof Node` is false. |
 | `isComposing` | Whether a keydown belongs to an IME composition, including Safari's misreported case. |
 | `isPrimaryPress` | Whether a pointer event is the first finger down or a left click. |

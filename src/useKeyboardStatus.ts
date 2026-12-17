@@ -3,29 +3,10 @@
  * closed, or on its way closed.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useVisualViewportListener } from './useVisualViewportListener'
-import { createListeners, isLeavingTextEntry, isTextEntry } from './utils'
-
-/** Where the on-screen keyboard is: up, gone, or sliding away. */
-export type KeyboardStatus = 'open' | 'closing' | 'closed'
-
-/**
- * How much of the screen the visible part has to lose before it counts as a
- * keyboard, rather than a browser's toolbar sliding in or out.
- */
-const KEYBOARD_MIN_HEIGHT_PX = 150
-
-/** Whether the visible part of the screen is short enough to mean a keyboard. */
-const getIsKeyboardOpen = () => {
-  const viewport = window.visualViewport
-  if (!viewport) return false
-  // The page's own height, which the keyboard doesn't shrink. Zooming in
-  // shrinks the visible height too, so it's measured unzoomed.
-  const pageHeight = document.documentElement.clientHeight
-  return pageHeight - viewport.height * viewport.scale > KEYBOARD_MIN_HEIGHT_PX
-}
+import { isKeyboardOpen, type KeyboardStatus, trackKeyboard } from './utils'
 
 /**
  * Whether the on-screen keyboard is open, closing, or closed, judged by how
@@ -49,31 +30,22 @@ const getIsKeyboardOpen = () => {
  */
 export const useKeyboardStatus = (): KeyboardStatus => {
   const [status, setStatus] = useState<KeyboardStatus>(() =>
-    getIsKeyboardOpen() ? 'open' : 'closed'
+    isKeyboardOpen() ? 'open' : 'closed'
   )
+  const keyboardRef = useRef<ReturnType<typeof trackKeyboard> | null>(null)
+
   useVisualViewportListener('resize', () => {
-    const isOpen = getIsKeyboardOpen()
-    // A resize partway through the slide doesn't make a closing keyboard open
-    // again; only one that has gone ends it.
-    setStatus((prev) => {
-      if (!isOpen) return 'closed'
-      return prev === 'closing' ? 'closing' : 'open'
-    })
+    const keyboard = keyboardRef.current
+    if (keyboard) setStatus(keyboard.status())
   })
 
   useEffect(() => {
-    const { listen, abort } = createListeners(document)
-    listen('focusout', (event) => {
-      if (isLeavingTextEntry(event))
-        setStatus((prev) => (prev === 'open' ? 'closing' : prev))
-    })
-    // Back in a field before the keyboard got away: it stays up, and no
-    // resize comes to say so.
-    listen('focusin', ({ target }) => {
-      if (target instanceof Element && isTextEntry(target))
-        setStatus((prev) => (prev === 'closing' ? 'open' : prev))
-    })
-    return abort
+    const keyboard = trackKeyboard({ onChange: setStatus })
+    keyboardRef.current = keyboard
+    return () => {
+      keyboard.abort()
+      keyboardRef.current = null
+    }
   }, [])
 
   return status
