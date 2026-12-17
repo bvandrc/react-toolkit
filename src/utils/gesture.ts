@@ -50,11 +50,14 @@ export const exceedsMoveThreshold = (
 }
 
 /**
- * Watches touches on `target`, telling whether any finger is down.
+ * Watches touches on `target`, telling whether any finger is down, and calls
+ * `onLift` as the last one lifts.
  *
  * Lets a scroll the finger is making be told apart from momentum after it
- * lifts, or one made from script. The listeners are passive; `capture` runs
- * them before the target's own. `abort` takes them off.
+ * lifts, or one made from script. A lift counts even when what the finger
+ * went down on was removed mid-touch, whose touch events then never reach
+ * `target`. The listeners are passive; `capture` runs them before the
+ * target's own. `abort` takes them off.
  *
  * @example
  * ```ts
@@ -66,14 +69,36 @@ export const exceedsMoveThreshold = (
  */
 export const trackFingerDown = (
   target: Document | HTMLElement,
-  { capture = false }: { capture?: boolean } = {}
+  { capture = false, onLift }: { capture?: boolean; onLift?: () => void } = {}
 ) => {
   let isDown = false
-  const { listen, abort } = createListeners(target, { capture, passive: true })
+  const { listen, signal, abort } = createListeners(target, {
+    capture,
+    passive: true,
+  })
   const onTouch = (e: TouchEvent) => {
+    const wasDown = isDown
     isDown = e.touches.length > 0
+    if (wasDown && !isDown) onLift?.()
   }
-  listen('touchstart', onTouch)
+  listen('touchstart', (e) => {
+    onTouch(e)
+    // A touch's events go to the node it started on, so one removed mid-touch
+    // takes its lift with it. Heard there too, and taken off as the touch ends.
+    const touched = e.target
+    if (!touched || touched === target) return
+    const touch = new AbortController()
+    const endTouch = (event: Event) => {
+      touch.abort()
+      onTouch(event as TouchEvent)
+    }
+    signal.addEventListener('abort', () => touch.abort())
+    for (const type of ['touchend', 'touchcancel'])
+      touched.addEventListener(type, endTouch, {
+        passive: true,
+        signal: touch.signal,
+      })
+  })
   listen('touchend', onTouch)
   listen('touchcancel', onTouch)
   return { isDown: () => isDown, abort }
@@ -175,7 +200,12 @@ export const trackPress = (
   }
 
   const { listen, abort } = createListeners(target, { capture })
-  const finger = trackFingerDown(target, { capture })
+  const finger = trackFingerDown(target, {
+    capture,
+    onLift: () => {
+      if (isScrolling) end()
+    },
+  })
   listen('pointerdown', (e) => {
     clearEnd()
     isPressing = true
@@ -190,11 +220,6 @@ export const trackPress = (
     if (finger.isDown()) isScrolling = true
     else end()
   })
-  const onLift = (e: TouchEvent) => {
-    if (isScrolling && e.touches.length === 0) end()
-  }
-  listen('touchend', onLift)
-  listen('touchcancel', onLift)
   listen('click', () => {
     if (isPressing) endIn(0)
   })

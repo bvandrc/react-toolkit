@@ -53,6 +53,21 @@ describe('trackFingerDown', () => {
     fireEvent.touchCancel(target, { touches: [] })
     expect(finger.isDown(), 'all lifted').toBe(false)
   })
+
+  it('sees the lift from a touch whose node was removed mid-touch', () => {
+    const onLift = vi.fn()
+    const finger = trackFingerDown(document, { onLift })
+    onTestFinished(finger.abort)
+    const row = document.body.appendChild(document.createElement('div'))
+
+    fireEvent.touchStart(row, { touches: [FINGER] })
+    row.remove()
+    // Its lift goes only to the detached node.
+    fireEvent.touchEnd(row, { touches: [] })
+
+    expect(finger.isDown()).toBe(false)
+    expect(onLift).toHaveBeenCalledOnce()
+  })
 })
 
 describe('trackPress', () => {
@@ -106,6 +121,19 @@ describe('trackPress', () => {
     fireEvent.touchEnd(document.body, { touches: [] })
 
     expect(onEnd, 'lifted').toHaveBeenCalledOnce()
+  })
+
+  it('ends once the finger lifts from a scroll whose touched node was removed', () => {
+    createPress()
+    const row = document.body.appendChild(document.createElement('div'))
+    fireEvent.pointerDown(row)
+    fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] })
+    fireEvent.pointerCancel(row)
+    row.remove()
+
+    fireEvent.touchEnd(row, { touches: [] })
+
+    expect(onEnd).toHaveBeenCalledOnce()
   })
 
   it('ends a while after a release that never clicks', () => {
