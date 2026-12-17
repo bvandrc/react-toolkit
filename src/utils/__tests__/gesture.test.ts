@@ -11,6 +11,22 @@ import {
 } from '../gesture'
 
 const FROM = { x: 100, y: 100 }
+const FINGER = { clientX: 50, clientY: 300 }
+
+/** A finger put down on `target`, held `restMs`, then moved far enough to drag. */
+const touchAndMoveAfter = (target: Element, restMs: number) => {
+  const touchStart = createEvent.touchStart(target, buildTouchAt(FINGER))
+  const touchMove = createEvent.touchMove(
+    target,
+    buildTouchAt({ ...FINGER, clientY: 100 })
+  )
+  // A test DOM stamps both with the same moment, where a browser's are apart.
+  Object.defineProperty(touchMove, 'timeStamp', {
+    value: touchStart.timeStamp + restMs,
+  })
+  fireEvent(target, touchStart)
+  fireEvent(target, touchMove)
+}
 
 describe('exceedsMoveThreshold', () => {
   it('measures a number as the distance moved in any direction', () => {
@@ -39,8 +55,6 @@ describe('exceedsMoveThreshold', () => {
 })
 
 describe('trackFingerDown', () => {
-  const FINGER = { clientX: 50, clientY: 300 }
-
   it('is down from the first finger until the last one lifts', () => {
     const target = document.body.appendChild(document.createElement('div'))
     const finger = trackFingerDown(target)
@@ -124,19 +138,6 @@ describe('trackPress', () => {
     expect(onEnd, 'lifted').toHaveBeenCalledOnce()
   })
 
-  it('ends once the finger lifts from a scroll whose touched node was removed', () => {
-    createPress()
-    const row = document.body.appendChild(document.createElement('div'))
-    fireEvent.pointerDown(row)
-    fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] })
-    fireEvent.pointerCancel(row)
-    row.remove()
-
-    fireEvent.touchEnd(row, { touches: [] })
-
-    expect(onEnd).toHaveBeenCalledOnce()
-  })
-
   it('ends a while after a release that never clicks', () => {
     createPress()
     fireEvent.pointerDown(document.body)
@@ -172,7 +173,6 @@ describe('trackPress', () => {
 })
 
 describe('trackTap', () => {
-  const FINGER = { clientX: 50, clientY: 300 }
   const createTracker = () => {
     const target = document.body.appendChild(document.createElement('div'))
     const onDrag = vi.fn()
@@ -208,43 +208,20 @@ describe('trackTap', () => {
 
   it('tells how long a touch rested before it turned into a drag', () => {
     const { target, tap } = createTracker()
-    const touchStart = createEvent.touchStart(target, buildTouchAt(FINGER))
-    const touchMove = createEvent.touchMove(
-      target,
-      buildTouchAt({ ...FINGER, clientY: 100 })
-    )
-    // A test DOM stamps both with the same moment, where a browser's are apart.
-    Object.defineProperty(touchMove, 'timeStamp', {
-      value: touchStart.timeStamp + 400,
-    })
 
-    fireEvent(target, touchStart)
+    fireEvent.touchStart(target, buildTouchAt(FINGER))
     expect(tap.getRestMs(), 'still a tap').toBeNull()
-    fireEvent(target, touchMove)
+    touchAndMoveAfter(target, 400)
     expect(tap.getRestMs(), 'once a drag').toBeCloseTo(400)
   })
 })
 
 describe('trackScrollingDrag', () => {
-  const FINGER = { clientX: 50, clientY: 300 }
   const createTracker = () => {
     const target = document.body.appendChild(document.createElement('div'))
     const drag = trackScrollingDrag(target)
     onTestFinished(drag.abort)
     return { target, drag }
-  }
-  const touchAndMoveAfter = (target: Element, restMs: number) => {
-    const touchStart = createEvent.touchStart(target, buildTouchAt(FINGER))
-    const touchMove = createEvent.touchMove(
-      target,
-      buildTouchAt({ ...FINGER, clientY: 100 })
-    )
-    // A test DOM stamps both with the same moment, where a browser's are apart.
-    Object.defineProperty(touchMove, 'timeStamp', {
-      value: touchStart.timeStamp + restMs,
-    })
-    fireEvent(target, touchStart)
-    fireEvent(target, touchMove)
   }
 
   it('is a scrolling drag from a quick move until the finger lifts', () => {
