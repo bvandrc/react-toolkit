@@ -33,7 +33,8 @@ const unpin = (el: HTMLElement) => {
  *   the layout viewport, and this element with it, doesn't shrink when the
  *   keyboard opens, only the visual one does. It grows back as soon as focus
  *   leaves typing, rather than once the keyboard has finished sliding away,
- *   so the keyboard uncovers it instead of leaving a gap;
+ *   so the keyboard uncovers it instead of leaving a gap, and shrinks again
+ *   if focus comes back to a field before the keyboard has gone;
  * - keeps iOS from scrolling the page to a text input tapped inside it, which
  *   would push the whole element up and back. It focuses the input itself,
  *   then once the keyboard is up, scrolls it into view within its own scroll
@@ -148,6 +149,15 @@ export const useVisualViewportPin = (
         return
       isKeyboardLeavingRef.current = true
       el.style.height = ''
+    })
+    // Focus back in a field before the keyboard got to leave, as when a
+    // button the field hands focus back to is tapped, keeps it up: shrink
+    // again, since no resize is coming to do it.
+    listen('focusin', ({ target }) => {
+      if (!(isKeyboardLeavingRef.current && opensKeyboard(target))) return
+      if (!ref.current?.contains(target)) return
+      isKeyboardLeavingRef.current = false
+      reposition()
     })
 
     return () => {

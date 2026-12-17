@@ -194,5 +194,18 @@ describe('useVisualViewportPin', () => {
       viewport.change({ height: 800 }, 'resize')
       expect(el.style.height, 'keyboard gone').toBe('800px')
     })
+
+    it('shrinks again when focus comes back to a field before the keyboard is gone', () => {
+      const viewport = mockVisualViewport({ height: 800 })
+      const { el, field, button } = renderSheet()
+      field.focus()
+      viewport.change({ height: 450 }, 'resize')
+
+      // A tapped button handing focus straight back, as picking from a list does.
+      act(() => button.focus())
+      act(() => field.focus())
+
+      expect(el.style.height).toBe('450px')
+    })
   })
 })
