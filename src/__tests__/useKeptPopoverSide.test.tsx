@@ -1,75 +1,92 @@
 import { useRef } from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, within } from '@testing-library/react'
 import type { Popover } from 'radix-ui'
 
-import { mockResizeObserver, mockVisualViewport } from '@/test-support'
+import { mockVisualViewport } from '@/test-support'
 import { type PopoverSide, useKeptPopoverSide } from '../useKeptPopoverSide'
 
-const CONTENT = 'content'
+const ANCHOR = 'anchor'
 
 describe('useKeptPopoverSide', () => {
   /**
-   * Renders content the hook watches, which shows the props it returns, and
-   * returns it with a function to say where it was placed.
+   * Renders an anchor at `top` on an 800px screen, showing the props the hook
+   * returns, with functions to move it and to open or close.
    */
-  const renderContent = (open = true) => {
-    const reportResize = mockResizeObserver()
+  const renderAnchor = ({
+    top,
+    open = true,
+  }: {
+    top: number
+    open?: boolean
+  }) => {
     const viewport = mockVisualViewport({ height: 800 })
-    const Content = ({ isOpen }: { isOpen: boolean }) => {
-      const ref = useRef<HTMLDivElement>(null)
+    const Anchor = ({ isOpen }: { isOpen: boolean }) => {
+      const ref = useRef<HTMLInputElement>(null)
       const props = useKeptPopoverSide(ref, isOpen)
       return (
-        <div
+        <input
           ref={ref}
-          data-testid={CONTENT}
+          data-testid={ANCHOR}
           data-props={JSON.stringify(props)}
         />
       )
     }
-    const { rerender } = render(<Content isOpen={open} />)
-    const content = screen.getByTestId(CONTENT)
-    // As Radix marks where it placed it.
-    const placeOn = (side: string) => {
-      content.dataset.side = side
-    }
-    const getProps = () => JSON.parse(content.dataset.props ?? '')
-    // Its first report is it appearing, as Radix places it.
-    placeOn('bottom')
-    reportResize()
+    let anchorTop = top
+    const { rerender, container } = render(<Anchor isOpen={false} />)
+    const anchor = within(container).getByTestId(ANCHOR)
+    // A 40px field wherever the test puts it.
+    anchor.getBoundingClientRect = () =>
+      DOMRect.fromRect({ y: anchorTop, height: 40, width: 200 })
+    const setOpen = (isOpen: boolean) => rerender(<Anchor isOpen={isOpen} />)
+    if (open) setOpen(true)
     return {
-      reportResize,
       viewport,
-      placeOn,
-      getProps,
-      setOpen: (isOpen: boolean) => rerender(<Content isOpen={isOpen} />),
+      setOpen,
+      moveTo: (nextTop: number) => {
+        anchorTop = nextTop
+      },
+      getProps: () => JSON.parse(anchor.dataset.props ?? ''),
     }
   }
 
-  it('leaves the side to Radix until its own size changes, then keeps the side it is on', () => {
-    const { reportResize, placeOn, getProps } = renderContent()
-    placeOn('top')
-    expect(getProps(), 'appeared').toEqual({ avoidCollisions: true })
-
-    reportResize()
-
-    expect(getProps(), 'resized').toEqual({
-      side: 'top',
-      avoidCollisions: false,
-    })
+  it('opens below, unless the room there is short and there is more above', () => {
+    for (const [top, side] of [
+      [100, 'bottom'], // plenty below
+      [400, 'bottom'], // 360px below is enough, though there's more above
+      [600, 'top'], // 160px below, 600 above
+      [740, 'top'], // 20px below
+    ] as const) {
+      const { getProps } = renderAnchor({ top })
+      expect(getProps(), `at ${top}`).toEqual({ side, avoidCollisions: false })
+    }
   })
 
-  it('lets Radix choose again once the room around it changes, or it closes', () => {
-    const { reportResize, viewport, placeOn, getProps, setOpen } =
-      renderContent()
-    placeOn('top')
-    reportResize()
+  it('chooses again when the room changes, as a keyboard opening does', () => {
+    const { viewport, getProps } = renderAnchor({ top: 300 })
+    expect(getProps().side, 'keyboard down').toBe('bottom')
 
-    viewport.change({ height: 450 }, 'resize')
-    expect(getProps(), 'room changed').toEqual({ avoidCollisions: true })
+    viewport.change({ height: 400 }, 'resize')
 
-    reportResize()
+    expect(getProps().side, 'keyboard up').toBe('top')
+  })
+
+  it('chooses again when the page scrolls the anchor', () => {
+    const { moveTo, getProps } = renderAnchor({ top: 300 })
+
+    moveTo(700)
+    act(() => {
+      fireEvent.scroll(document.body)
+    })
+
+    expect(getProps().side).toBe('top')
+  })
+
+  it('leaves the side to Radix while closed', () => {
+    const { setOpen, getProps } = renderAnchor({ top: 600 })
+
     setOpen(false)
-    expect(getProps(), 'closed').toEqual({ avoidCollisions: true })
+
+    expect(getProps()).toEqual({ avoidCollisions: true })
   })
 
   it("names the same sides Radix's content takes", () => {
