@@ -20,12 +20,6 @@ export default defineConfig({
     // a helper or two.
     onlyBundle: ['ts-extras'],
   },
-  outputOptions: {
-    // A bundled dependency's modules go under `vendor/`, not the `node_modules/`
-    // path they'd otherwise keep, which some tools skip.
-    entryFileNames: (chunk) =>
-      `${chunk.name.replace(/^node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?/, 'vendor/')}.mjs`,
-  },
   dts: true,
   clean: true,
 })
