@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { act, fireEvent, renderHook } from '@testing-library/react'
 
 import {
+  mockOnScreenKeyboard,
   mockScrollLayout,
   mockVisualViewport,
   touchAndMove,
@@ -179,20 +180,35 @@ describe('useVisualViewportPin', () => {
     })
 
     it('grows back as soon as the field is left, before the keyboard is gone', () => {
-      const viewport = mockVisualViewport({ height: 800 })
+      const keyboard = mockOnScreenKeyboard({ pageHeight: 800 })
       const { el, field, button } = renderSheet()
       field.focus()
-      viewport.change({ height: 450 }, 'resize')
+      keyboard.open(350)
 
       act(() => button.focus())
       expect(el.style.height, 'left for a button').toBe('')
 
       // Mid-slide, before the keyboard reports itself gone.
-      viewport.change({ height: 600 }, 'scroll')
+      keyboard.change({ height: 600 }, 'scroll')
       expect(el.style.height, 'through a scroll').toBe('')
+      keyboard.change({ height: 600 }, 'resize')
+      expect(el.style.height, 'through a resize').toBe('')
 
-      viewport.change({ height: 800 }, 'resize')
+      keyboard.close()
       expect(el.style.height, 'keyboard gone').toBe('800px')
+    })
+
+    it('shrinks again when focus comes back to a field before the keyboard is gone', () => {
+      const keyboard = mockOnScreenKeyboard({ pageHeight: 800 })
+      const { el, field, button } = renderSheet()
+      field.focus()
+      keyboard.open(350)
+
+      // A tapped button handing focus straight back, as picking from a list does.
+      act(() => button.focus())
+      act(() => field.focus())
+
+      expect(el.style.height).toBe('450px')
     })
   })
 })

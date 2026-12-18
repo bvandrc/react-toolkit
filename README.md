@@ -19,6 +19,7 @@ Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Fi
 | `detectDevice` | Whether the page is running on iOS, Android, or desktop. |
 | `useVisualViewportPin` | Keeps a fixed, full-screen element, like a sheet, matched to the visual viewport, so it stays on screen while the on-screen keyboard is open or the page is zoomed, and keeps iOS from scrolling the page to a field tapped in it. |
 | `useVisualViewportListener` | Calls a handler on each visual viewport `resize` or `scroll` while mounted. |
+| `useKeyboardStatus` | Whether the on-screen keyboard is `'open'`, `'closing'`, or `'closed'`. |
 <!-- Not really that important / useful compared to how much it takes to explain -->
 <!-- | `getBelowBreakpointQuery` | The media query `useIsMobile` matches for a breakpoint, stopping 1px short so it never overlaps a `min-width` style at the same width. | -->
 
@@ -65,9 +66,11 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useFocusReturn` | Returns focus to what had it when a dialog opened. Fits a Radix dialog's `onCloseAutoFocus`. |
 | `useTouchKeepsFocus` | Keeps focus in a text field while a menu or popover opened by touch is used, so the on-screen keyboard stays up. Fits Radix's `onOpenAutoFocus`. |
 | `useInsideKeepsOpen` | Keeps a popover or menu open when a press or focus lands in an element outside it that belongs with it, like the field it drops from, even when the press removes what it landed on. Fits Radix's `onInteractOutside`. |
+| `useKeptPopoverSide` | Places a Radix popover below its anchor, or above where the room below is short and there's more above, and keeps it there while its own size changes, as a list narrowing while it's typed into does. Chooses again as the room changes, like a phone's keyboard opening. |
 | `useFocusVisibleOpen` | Open state for something keyboard focus opens, like a tooltip, waiting until the scroll that focus brings has finished. |
 | `useTooltipFocusOpen` | `useFocusVisibleOpen` fitted to a Radix tooltip, replacing Radix's own focus open, which a scrolled-to trigger loses. Takes the tooltip's other open state, like `usePressToggle`'s. |
 | `blurFocusedTextInput` | Blurs the focused text field, closing the on-screen keyboard. |
+| `useDismissKeyboardOnDrag` | Closes the on-screen keyboard once a drag scrolls an element, as native forms do. |
 | `focusDialogItself` | Focuses a dialog's own box as it opens, rather than its first control. Fits Radix's `onOpenAutoFocus`. |
 | `focusAndScrollTo` | Opens a dialog focused on the element with an id, scrolled to the top of the box, right away or gliding there after a delay. Fits Radix's `onOpenAutoFocus`; the element needs a `tabIndex`, and the content must be the box that scrolls. |
 | `leaveTextField` | Moves focus from a focused text field onto the dialog holding it, for an Escape meant to leave the field rather than close the dialog. |
@@ -76,10 +79,14 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 
 | Export | What it does |
 | --- | --- |
-| `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click. |
+| `useAfterPress` | Runs a change once any press in progress has finished, so a layout shift doesn't move a control out from under its click, and tells what that press went down on. |
 | `usePressHold` | Detects a press held in place, for a long-press action. |
 | `exceedsMoveThreshold` | Whether a pointer has moved far enough from where it went down to stop being a press, by distance or per axis. `TAP_MAX_MOVE_PX` is the allowance the package's own gestures use. |
-| `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, and when it turns into a drag. |
+| `useIsFingerDown` | A function telling whether any finger is down on the page right now, for a handler that acts differently mid-drag. |
+| `trackFingerDown` | Watches touches on an element or the document, telling whether any finger is down. |
+| `trackPress` | Watches presses on an element or the document until each is over -- past its click, or until the finger lifts from a touch that turned into a scroll -- telling what the one under way went down on. Works outside React. |
+| `trackScrollingDrag` | Watches touches on an element or the document, telling whether a finger is dragging the page right now -- not momentum after it lifts, or the browser following a long press. |
+| `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, when it turns into a drag, and how long it rested first. |
 | `usePressToggle` | Active state a tap, click, Enter, or Space toggles, for something hover or focus can also open, like a tooltip. For a trigger inside a link or control, pass `pointerTypes` (like `['touch']`) so only those presses toggle. |
 
 ### Input
@@ -92,6 +99,8 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `isTextEntry` | Whether an element takes typed text. |
 | `isLeavingTextEntry` | Whether a `focusout` moves focus off typing, sending an on-screen keyboard away before the viewport reports it gone. |
 | `opensKeyboard` | Whether focusing an element brings up an on-screen keyboard: it takes typed text, and isn't a date or time picker. |
+| `isKeyboardOpen` | Whether the visible part of the screen is short enough to mean an on-screen keyboard is up. |
+| `trackKeyboard` | Watches where focus goes, telling whether the on-screen keyboard is `'open'`, `'closing'`, or `'closed'`. Works outside React. |
 | `isNode` | Whether an event's target is a DOM node, including one from another window or iframe, where `instanceof Node` is false. |
 | `isComposing` | Whether a keydown belongs to an IME composition, including Safari's misreported case. |
 | `isPrimaryPress` | Whether a pointer event is the first finger down or a left click. |
@@ -139,7 +148,7 @@ From `@bvandrc/react-toolkit/gestures`, with [`@use-gesture/react`](https://www.
 
 `@bvandrc/react-toolkit/test-support` fills in the browser APIs and layout that happy-dom and jsdom lack:
 
-- `mockVisualViewport`, `mockResizeObserver`, `mockMatchMedia`, `mockMobile`, and `mockTouchDevice`: Vitest mocks, which need `vitest` and `@testing-library/react` (optional peer dependencies).
+- `mockVisualViewport`, `mockOnScreenKeyboard`, `mockResizeObserver`, `mockMatchMedia`, `mockMobile`, and `mockTouchDevice`: Vitest mocks, which need `vitest` and `@testing-library/react` (optional peer dependencies).
 - `mockScrollLayout`: a Vitest mock that lays an element out in its scroll container, for testing code that scrolls to it. Smooth `scrollTo` calls are recorded but never run.
 - `mockDocumentFonts`: a Vitest stand-in for `document.fonts`, which `useShrinkToFit` and `useCollapseToFit` wait on, with a function that reports a font loaded.
 - `buildTouchAt`, `touchAndMove`, `turnWheel`, `pinchTrackpad`, and `dragPointer`: touch, wheel, and pointer gestures to fire at an element. `turnWheel` keeps the `clientX`, `deltaX`, and `ctrlKey` a test DOM's `WheelEvent` drops.

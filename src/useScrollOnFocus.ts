@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useIsFingerDown } from './useIsFingerDown'
 import {
   type ScrollIntoViewHookOptions,
   useScrollIntoView,
@@ -57,6 +58,9 @@ export const useScrollOnFocus = (
   // ends.
   const landedRef = useRef(true)
   const resyncTimer = useTimer()
+  // Whether a finger is down as the field is left, which a drag closing the
+  // keyboard leaves it with.
+  const isFingerDown = useIsFingerDown()
   const { scrollIntoView, cancel } = useScrollIntoView({ scrollBehavior })
 
   const keepInView = useCallback(
@@ -127,6 +131,10 @@ export const useScrollOnFocus = (
       // there is no dismissal to recover from -- and re-scrolling would yank
       // the form out from under whatever the user just moved to.
       if (event.relatedTarget) return
+      // A drag closing the keyboard, as `useDismissKeyboardOnDrag` makes one,
+      // is scrolling the container itself, which brings the two back in
+      // agreement -- and moving it back would snap the form against the drag.
+      if (isFingerDown()) return
       // iOS scrolls this container itself to keep the caret clear of the
       // keyboard, then on dismissal leaves it *rendered* scrolled while its
       // `scrollTop` reads where it started. Taps and popovers go by the latter,
