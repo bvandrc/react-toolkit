@@ -51,6 +51,9 @@ const getRoomierSide = (anchor: HTMLElement): 'top' | 'bottom' => {
  * Spread the result after any `side` of your own, which it overrides while
  * open.
  *
+ * Radix has no option for this yet; if it gains one, this can go:
+ * https://github.com/radix-ui/primitives/issues/4394
+ *
  * @example
  * ```tsx
  * const anchorRef = useRef<HTMLInputElement>(null)
