@@ -69,6 +69,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `useKeptPopoverSide` | Places a Radix popover below its anchor, or above where the room below is short and there's more above, and keeps it there while its own size changes, as a list narrowing while it's typed into does. Chooses again as the room changes, like a phone's keyboard opening. |
 | `useFocusVisibleOpen` | Open state for something keyboard focus opens, like a tooltip, waiting until the scroll that focus brings has finished. |
 | `useTooltipFocusOpen` | `useFocusVisibleOpen` fitted to a Radix tooltip, replacing Radix's own focus open, which a scrolled-to trigger loses. Takes the tooltip's other open state, like `usePressToggle`'s. |
+| `useTreeNavigation` / `useTreeItem` | Makes a tree of rows one tab stop, moved through with the arrow keys as the WAI-ARIA tree view pattern describes, moving focus to the top row when the focused one goes. Pass only the rows shown, in order. |
 | `blurFocusedTextInput` | Blurs the focused text field, closing the on-screen keyboard. |
 | `useDismissKeyboardOnDrag` | Closes the on-screen keyboard once a drag scrolls an element, as native forms do. |
 | `focusDialogItself` | Focuses a dialog's own box as it opens, rather than its first control. Fits Radix's `onOpenAutoFocus`. |
