@@ -4,7 +4,12 @@
  */
 
 /** How far up or down each key moves. */
-const ROW_STEPS: Partial<Record<string, -1 | 1>> = { ArrowUp: -1, ArrowDown: 1 }
+const ROW_STEPS = { ArrowUp: -1, ArrowDown: 1 } as const
+
+/** Whether `key` is one `ROW_STEPS` moves on. */
+const isRowKey = (key: string): key is keyof typeof ROW_STEPS =>
+  // No key a keydown reports is named like an Object method, so `in` is safe.
+  key in ROW_STEPS
 
 /** The keydown fields `navigateGrid` reads: a DOM event and a React one both fit. */
 export interface GridKeyEvent {
@@ -53,7 +58,7 @@ export const navigateGrid = (
   event: GridKeyEvent,
   { container, items, click }: NavigateGridOptions
 ) => {
-  const step = ROW_STEPS[event.key]
+  const step = isRowKey(event.key) ? ROW_STEPS[event.key] : undefined
   const from = event.currentTarget
   // A modified arrow is someone else's shortcut, as Radix's roving focus leaves it.
   const isModified =
