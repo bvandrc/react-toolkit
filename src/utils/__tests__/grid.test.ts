@@ -29,14 +29,19 @@ const createGrid = (
 const pressOn = (
   item: HTMLElement,
   key: string,
-  options: NavigateGridOptions = OPTIONS
+  options: NavigateGridOptions = OPTIONS,
+  init: KeyboardEventInit = {}
 ) => {
   let reached: HTMLElement | null = null
   item.addEventListener('keydown', (event) => {
     reached = navigateGrid(event, options)
   })
   item.focus()
-  const keydown = new KeyboardEvent('keydown', { key, cancelable: true })
+  const keydown = new KeyboardEvent('keydown', {
+    ...init,
+    key,
+    cancelable: true,
+  })
   item.dispatchEvent(keydown)
   return { reached, prevented: keydown.defaultPrevented }
 }
@@ -94,6 +99,27 @@ describe('navigateGrid', () => {
 
     expect(reached).toBeNull()
     expect(prevented).toBe(false)
+  })
+
+  it('leaves arrows held with a modifier alone', () => {
+    const [top] = createGrid([
+      [0, 2],
+      [30, 2],
+    ])
+
+    expect(
+      pressOn(top[0], 'ArrowDown', OPTIONS, { shiftKey: true })
+    ).toMatchObject({ reached: null, prevented: false })
+  })
+
+  it('passes over a hidden item, which measures as an empty box', () => {
+    const [top] = createGrid([[30, 1]])
+    const hidden = createElementAt(0, top[0].parentElement ?? document.body)
+    vi.mocked(hidden.getBoundingClientRect).mockReturnValue(
+      DOMRect.fromRect({})
+    )
+
+    expect(pressOn(top[0], 'ArrowUp').reached).toBeNull()
   })
 
   it('clicks the item reached, when asked to', () => {

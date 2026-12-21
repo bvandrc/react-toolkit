@@ -9,6 +9,10 @@ const ROW_STEPS: Partial<Record<string, -1 | 1>> = { ArrowUp: -1, ArrowDown: 1 }
 /** The keydown fields `navigateGrid` reads: a DOM event and a React one both fit. */
 export interface GridKeyEvent {
   key: string
+  altKey: boolean
+  ctrlKey: boolean
+  metaKey: boolean
+  shiftKey: boolean
   currentTarget: EventTarget | null
   preventDefault: () => void
 }
@@ -33,7 +37,8 @@ export interface NavigateGridOptions {
  * are split by headings, works without the markup saying where a row ends.
  * An up or down key is swallowed even at the grid's edge, where nothing moves,
  * so a roving focus around it, like a Radix radio group's, doesn't step to the
- * next item instead. Other keys are left alone.
+ * next item instead. Other keys, and arrows held with a modifier, are left
+ * alone. Items that take up no room, like hidden ones, are passed over.
  *
  * @example
  * ```tsx
@@ -50,7 +55,10 @@ export const navigateGrid = (
 ) => {
   const step = ROW_STEPS[event.key]
   const from = event.currentTarget
-  if (!(step && from instanceof HTMLElement)) return null
+  // A modified arrow is someone else's shortcut, as Radix's roving focus leaves it.
+  const isModified =
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+  if (!(step && from instanceof HTMLElement) || isModified) return null
   const grid = from.closest(container)
   if (!grid) return null
   event.preventDefault()
@@ -65,7 +73,9 @@ export const navigateGrid = (
   const candidates = [...grid.querySelectorAll<HTMLElement>(items)]
     .filter((item) => item !== from)
     .map((item) => ({ item, rect: item.getBoundingClientRect() }))
-    .filter(({ rect }) => isPast(rect))
+    // A hidden item measures as an empty box at the top left, which would
+    // read as a row above everything.
+    .filter(({ rect }) => (rect.width || rect.height) && isPast(rect))
   if (!candidates.length) return null
 
   // The nearest row's edge, then every item level with it, within half
