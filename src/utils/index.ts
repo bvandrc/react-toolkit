@@ -4,6 +4,7 @@
 export * from './device'
 export * from './focus-scroll'
 export * from './gesture'
+export * from './grid'
 export * from './input'
 export * from './keyboard'
 export * from './layout'

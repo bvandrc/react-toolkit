@@ -74,6 +74,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `focusDialogItself` | Focuses a dialog's own box as it opens, rather than its first control. Fits Radix's `onOpenAutoFocus`. |
 | `focusAndScrollTo` | Opens a dialog focused on the element with an id, scrolled to the top of the box, right away or gliding there after a delay. Fits Radix's `onOpenAutoFocus`; the element needs a `tabIndex`, and the content must be the box that scrolls. |
 | `leaveTextField` | Moves focus from a focused text field onto the dialog holding it, for an Escape meant to leave the field rather than close the dialog. |
+| `navigateGrid` | Moves focus up or down a grid of items with the arrow keys, to the nearest item in the row above or below by where items sit on screen, so it works when column counts change with width or headings split the rows. Fits a Radix radio group or toggle group item's `onKeyDown`. |
 
 ### Press and Toggle
 
