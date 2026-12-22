@@ -20,6 +20,7 @@ import {
   getVisibleBounds,
   isOnFixedLayer,
   isTouchDevice,
+  observeResize,
   type ScrollBlock,
 } from './utils'
 
@@ -103,9 +104,7 @@ export const useScrollOnFocus = (
   // field's bottom out of view.
   useEffect(() => {
     if (!focusedEl) return
-    const observer = new ResizeObserver(() => keepInView(focusedEl))
-    observer.observe(focusedEl)
-    return () => observer.disconnect()
+    return observeResize([focusedEl], () => keepInView(focusedEl))
   }, [focusedEl, keepInView])
 
   return {

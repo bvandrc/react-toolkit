@@ -6,6 +6,8 @@
 import { useState } from 'react'
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
+import { observeResize } from './utils'
+
 export type ScaleToFitOptions = {
   /** The box to fit in. Its own height mustn't depend on its content, and it should scroll vertically, for when `minScale` leaves content still too tall. */
   containerRef: React.RefObject<HTMLElement | null>
@@ -69,10 +71,7 @@ export const useScaleToFit = ({
       )
     }
     measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(container)
-    observer.observe(content)
-    return () => observer.disconnect()
+    return observeResize([container, content], measure)
   }, [containerRef, contentRef, minScale])
 
   return fit.scale < 1
