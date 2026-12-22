@@ -29,6 +29,7 @@ Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Fi
 | --- | --- |
 | `useShrinkToFit` | How many steps down a set of text sizes a line needs to stop wrapping, re-measured as its width changes or fonts load. The text itself must not wrap (`white-space: nowrap`). |
 | `useCollapseToFit` | Whether a row should swap to a collapsed form of its content, like a menu in place of buttons, because the full form would overflow it. Re-measured as its width changes or fonts load. The row's width must not depend on its content. |
+| `useScaleToFit` | The style that shrinks content taller than its container until it fits, like a page that should never scroll, re-measured as either resizes. The container's height must not depend on its content. |
 | `getContentHeight` | An element's height inside its padding and border. |
 | `isInView` | Whether all of an element is on screen, clear of its scroll container's scroll padding. |
 | `getRoomAround` | How much of the screen is free above and below an element, not counting the on-screen keyboard. |
