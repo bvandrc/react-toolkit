@@ -9,13 +9,6 @@
  */
 export const toPx = (value: string) => Number.parseFloat(value) || 0
 
-/** Leeway for the subpixel widths `scrollWidth` and `clientWidth` round. */
-const ROUNDING_PX = 1
-
-/** Whether `el`'s content runs wider than it. */
-export const getIsOverflowing = (el: HTMLElement) =>
-  el.scrollWidth - el.clientWidth > ROUNDING_PX
-
 /** Whether `el`, or an ancestor, is `position: fixed`, which keeps it still as the page scrolls. */
 export const isOnFixedLayer = (el: HTMLElement) => {
   // A fixed element inside a transformed or filtered ancestor scrolls with

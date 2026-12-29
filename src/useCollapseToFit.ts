@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
 import { useOnFitChange } from './useOnFitChange'
-import { getIsOverflowing } from './utils'
+import { isOverflowing } from './utils'
 
 export type CollapseToFitOptions = {
   /** The row whose full form should fit without overflowing. Its own width mustn't depend on its content, or collapsing would change the width it's judged by. */
@@ -53,7 +53,7 @@ export const useCollapseToFit = ({
       if (isCollapsed) {
         setIsCollapsed(false)
       }
-    } else if (!isCollapsed && row && getIsOverflowing(row)) {
+    } else if (!isCollapsed && row && isOverflowing(row)) {
       setIsCollapsed(true)
     }
   })
@@ -65,7 +65,7 @@ export const useCollapseToFit = ({
         return
       }
       if (!isCollapsed) {
-        if (getIsOverflowing(row)) {
+        if (isOverflowing(row)) {
           setIsCollapsed(true)
         }
       } else if (change !== 'narrower') {

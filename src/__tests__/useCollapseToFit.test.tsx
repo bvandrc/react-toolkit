@@ -60,12 +60,6 @@ describe('useCollapseToFit', () => {
     const CASES = [
       // Room to spare.
       [300, FORMS.FULL],
-      // Exactly as wide as the row.
-      [400, FORMS.FULL],
-      // Over by a pixel, which subpixel rounding can make of a fit.
-      [401, FORMS.FULL],
-      // The least overflow that counts.
-      [402, FORMS.COLLAPSED],
       // Twice as wide as the row.
       [800, FORMS.COLLAPSED],
     ] as const

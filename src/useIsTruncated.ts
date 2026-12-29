@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
 import { useOnFitChange } from './useOnFitChange'
-import { getIsOverflowing } from './utils'
+import { isOverflowing } from './utils'
 
 /**
  * Whether the text in `textRef`'s element is cut short, because it runs wider
@@ -41,7 +41,7 @@ export const useIsTruncated = (
 
   const measure = () => {
     if (textRef.current) {
-      setIsTruncated(getIsOverflowing(textRef.current))
+      setIsTruncated(isOverflowing(textRef.current))
     }
   }
   // Checked after every commit, since new text can overflow without a resize.

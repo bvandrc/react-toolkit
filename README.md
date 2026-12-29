@@ -32,6 +32,7 @@ Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Fi
 | `useIsTruncated` | Whether a line of text is cut short, for showing all of it in a tooltip, say, only where that's needed. Re-measured as its width changes or fonts load. The element must hide its overflow on one line, as Tailwind's `truncate` does. |
 | `useScaleToFit` | The style that shrinks content taller than its container until it fits, like a page that should never scroll, re-measured as either resizes. The container's height must not depend on its content. |
 | `getContentHeight` | An element's height inside its padding and border. |
+| `isOverflowing` | Whether an element's content runs wider than its box. |
 | `isInView` | Whether all of an element is on screen, clear of its scroll container's scroll padding. |
 | `getRoomAround` | How much of the screen is free above and below an element, not counting the on-screen keyboard. |
 

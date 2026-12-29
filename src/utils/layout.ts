@@ -200,3 +200,19 @@ export const isInView = (el: HTMLElement) => {
     right <= window.innerWidth
   )
 }
+
+/** Leeway for the subpixel widths `scrollWidth` and `clientWidth` round. */
+const ROUNDING_PX = 1
+
+/**
+ * Whether `el`'s content runs wider than its box, scrolled or hidden alike.
+ *
+ * Only the width counts, not the height. An overflow of a single pixel doesn't
+ * count, since the browser rounds widths and content that fits can measure that
+ * much over.
+ *
+ * To follow it as things change, see `useIsTruncated` for text and
+ * `useCollapseToFit` for a row.
+ */
+export const isOverflowing = (el: HTMLElement) =>
+  el.scrollWidth - el.clientWidth > ROUNDING_PX
