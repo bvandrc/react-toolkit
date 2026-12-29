@@ -7,12 +7,7 @@ import { useState } from 'react'
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
 import { useOnFitChange } from './useOnFitChange'
-
-/** Leeway for the subpixel widths `scrollWidth` and `clientWidth` round. */
-const ROUNDING_PX = 1
-
-const getIsOverflowing = (row: HTMLElement) =>
-  row.scrollWidth - row.clientWidth > ROUNDING_PX
+import { getIsOverflowing } from './utils'
 
 export type CollapseToFitOptions = {
   /** The row whose full form should fit without overflowing. Its own width mustn't depend on its content, or collapsing would change the width it's judged by. */

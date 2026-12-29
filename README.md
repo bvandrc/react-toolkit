@@ -29,6 +29,7 @@ Requires React 18 or 19, and a browser from 2021 on: Safari 15, Chrome 90, or Fi
 | --- | --- |
 | `useShrinkToFit` | How many steps down a set of text sizes a line needs to stop wrapping, re-measured as its width changes or fonts load. The text itself must not wrap (`white-space: nowrap`). |
 | `useCollapseToFit` | Whether a row should swap to a collapsed form of its content, like a menu in place of buttons, because the full form would overflow it. Re-measured as its width changes or fonts load. The row's width must not depend on its content. |
+| `useIsTruncated` | Whether a line of text is cut short, for showing all of it in a tooltip, say, only where that's needed. Re-measured as its width changes or fonts load. The element must hide its overflow on one line, as Tailwind's `truncate` does. |
 | `useScaleToFit` | The style that shrinks content taller than its container until it fits, like a page that should never scroll, re-measured as either resizes. The container's height must not depend on its content. |
 | `getContentHeight` | An element's height inside its padding and border. |
 | `isInView` | Whether all of an element is on screen, clear of its scroll container's scroll padding. |
@@ -153,7 +154,7 @@ From `@bvandrc/react-toolkit/gestures`, with [`@use-gesture/react`](https://www.
 
 - `mockVisualViewport`, `mockOnScreenKeyboard`, `mockResizeObserver`, `mockMatchMedia`, `mockMobile`, and `mockTouchDevice`: Vitest mocks, which need `vitest` and `@testing-library/react` (optional peer dependencies).
 - `mockScrollLayout`: a Vitest mock that lays an element out in its scroll container, for testing code that scrolls to it. Smooth `scrollTo` calls are recorded but never run.
-- `mockDocumentFonts`: a Vitest stand-in for `document.fonts`, which `useShrinkToFit` and `useCollapseToFit` wait on, with a function that reports a font loaded.
+- `mockDocumentFonts`: a Vitest stand-in for `document.fonts`, which `useShrinkToFit`, `useCollapseToFit`, and `useIsTruncated` wait on, with a function that reports a font loaded.
 - `buildTouchAt`, `touchAndMove`, `turnWheel`, `pinchTrackpad`, and `dragPointer`: touch, wheel, and pointer gestures to fire at an element. `turnWheel` keeps the `clientX`, `deltaX`, and `ctrlKey` a test DOM's `WheelEvent` drops.
 - `installTabApis`: Node's own Web Locks and `BroadcastChannel`, for testing code that coordinates tabs, like `useActiveTab`. Needs Node 24 or later.
 
