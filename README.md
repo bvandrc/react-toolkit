@@ -90,6 +90,7 @@ The scrolling hooks jump by default; pass `scrollBehavior: 'smooth'` to animate,
 | `trackScrollingDrag` | Watches touches on an element or the document, telling whether a finger is dragging the page right now -- not momentum after it lifts, or the browser following a long press. |
 | `trackTap` | Watches touches on an element or the document, telling whether the one in progress is still a tap, when it turns into a drag, and how long it rested first. |
 | `usePressToggle` | Active state a tap, click, Enter, or Space toggles, for something hover or focus can also open, like a tooltip. For a trigger inside a link or control, pass `pointerTypes` (like `['touch']`) so only those presses toggle. |
+| `useTooltipPressToggle` | `usePressToggle` and `useTooltipFocusOpen` put together for a Radix tooltip, so tapping, clicking, or pressing Enter or Space on its trigger toggles it, on phones too. Don't cancel the trigger's click: Radix's own handler has to see it. |
 
 ### Input
 
