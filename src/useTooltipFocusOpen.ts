@@ -17,7 +17,8 @@ import { useMaybeControlled } from './useMaybeControlled'
  * this opens it the way `useFocusVisibleOpen` does instead. The two arguments
  * are every other way the tooltip opens, like `usePressToggle`'s state and its
  * setter; leave both out and the hook holds that state itself, which is enough
- * for a tooltip only hover and focus open.
+ * for a tooltip only hover and focus open. For one a tap, click, or Enter
+ * toggles as well, use `useTooltipPressToggle`, which wires the two together.
  *
  * - Spread `rootProps` on the tooltip's root, and close it through
  *   `rootProps.onOpenChange(false)`, which closes a focus open too.
@@ -41,36 +42,6 @@ import { useMaybeControlled } from './useMaybeControlled'
  *   <Tooltip.Root {...rootProps}>
  *     <Tooltip.Trigger {...focusProps}>Save</Tooltip.Trigger>
  *     <Tooltip.Content>Ctrl+S</Tooltip.Content>
- *   </Tooltip.Root>
- * )
- * ```
- *
- * @example
- * ```tsx
- * // A tooltip a tap, click, or Enter toggles as well.
- * // `cancelClick` stops the trigger's own click from closing what the toggle
- * // just opened, and `dropFocusOpen` lets a press close one focus opened.
- * const { isActive, setIsActive, triggerProps } = usePressToggle({
- *   cancelClick: true,
- * })
- * const { rootProps, focusProps, dropFocusOpen } = useTooltipFocusOpen(
- *   isActive,
- *   setIsActive
- * )
- *
- * return (
- *   <Tooltip.Root {...rootProps}>
- *     <Tooltip.Trigger
- *       aria-label="More info"
- *       {...triggerProps}
- *       {...focusProps}
- *       onClick={(event) => {
- *         triggerProps.onClick(event)
- *         dropFocusOpen()
- *       }}>
- *       ⓘ
- *     </Tooltip.Trigger>
- *     <Tooltip.Content>{hint}</Tooltip.Content>
  *   </Tooltip.Root>
  * )
  * ```
