@@ -17,6 +17,7 @@ import {
   getTargetScrollTop,
   getVisibleBounds,
   isInView,
+  isOverflowing,
   shouldScrollInstantly,
 } from '../layout'
 
@@ -511,5 +512,23 @@ describe('shouldScrollInstantly', () => {
     vi.stubGlobal('matchMedia', undefined)
 
     expect(shouldScrollInstantly()).toBe(true)
+  })
+})
+
+describe('isOverflowing', () => {
+  it('counts content wider than its box by more than rounding can add', () => {
+    const element = document.createElement('div')
+    vi.spyOn(element, 'clientWidth', 'get').mockReturnValue(400)
+    const scrollWidth = vi.spyOn(element, 'scrollWidth', 'get')
+
+    const CASES = [
+      [400, false], // exactly as wide as the box
+      [401, false], // over by a pixel, which subpixel rounding can make of a fit
+      [402, true], // the least overflow that counts
+    ] as const
+    for (const [contentWidth, expected] of CASES) {
+      scrollWidth.mockReturnValue(contentWidth)
+      expect(isOverflowing(element), `${contentWidth}px wide`).toBe(expected)
+    }
   })
 })
