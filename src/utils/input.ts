@@ -78,12 +78,47 @@ const NON_TEXT_INPUT_TYPES: ReadonlySet<React.HTMLInputTypeAttribute> = new Set(
   ]
 )
 
+/** Input types that take typed text, but whose tap opens a picker rather than the keyboard. */
+const PICKER_INPUT_TYPES: ReadonlySet<React.HTMLInputTypeAttribute> = new Set([
+  'date',
+  'datetime-local',
+  'month',
+  'time',
+  'week',
+])
+
 /** Whether `element` takes typed text: an input, a textarea, or contenteditable. */
 export const isTextEntry = (element: Element | null): element is HTMLElement =>
   (element instanceof HTMLInputElement &&
     !NON_TEXT_INPUT_TYPES.has(element.type)) ||
   element instanceof HTMLTextAreaElement ||
   (element instanceof HTMLElement && element.isContentEditable)
+
+/**
+ * Whether a `focusout` takes focus from a text field to something that takes
+ * no typing, or to nothing, which sends an on-screen keyboard away.
+ *
+ * Known as focus leaves, well before the visual viewport reports the keyboard
+ * gone at the end of its slide.
+ */
+export const isLeavingTextEntry = ({
+  target,
+  relatedTarget,
+}: Pick<FocusEvent, 'target' | 'relatedTarget'>) =>
+  target instanceof Element &&
+  isTextEntry(target) &&
+  !(relatedTarget instanceof Element && isTextEntry(relatedTarget))
+
+/**
+ * Whether focusing `target` brings up an on-screen keyboard: it takes typed
+ * text, and isn't a date or time input, whose tap opens a picker instead.
+ */
+export const opensKeyboard = (
+  target: EventTarget | null
+): target is HTMLElement =>
+  target instanceof Element &&
+  isTextEntry(target) &&
+  !(target instanceof HTMLInputElement && PICKER_INPUT_TYPES.has(target.type))
 
 /**
  * Blurs the focused text input, textarea, or contenteditable element, if any.

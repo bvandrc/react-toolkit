@@ -6,7 +6,7 @@
 import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 
 import { useLatestRef } from './useLatestRef'
-import { createListeners } from './utils'
+import { createListeners, observeResize } from './utils'
 
 /** What changed: the element's width, or a font that changes how wide its content runs. */
 export type FitChange = 'wider' | 'narrower' | 'fontLoaded'
@@ -30,7 +30,7 @@ export const useOnFitChange = (
       return
     }
     let width = element.offsetWidth
-    const observer = new ResizeObserver(() => {
+    const stopObserving = observeResize([element], () => {
       const newWidth = element.offsetWidth
       if (newWidth === width) {
         return
@@ -39,14 +39,13 @@ export const useOnFitChange = (
       width = newWidth
       onChangeRef.current(change)
     })
-    observer.observe(element)
     // A font that loads late changes how wide content runs, whenever it starts
     // loading. Not every DOM has `document.fonts`.
     const fonts = document.fonts as FontFaceSet | undefined
     const listeners = fonts && createListeners(fonts)
     listeners?.listen('loadingdone', () => onChangeRef.current('fontLoaded'))
     return () => {
-      observer.disconnect()
+      stopObserving()
       listeners?.abort()
     }
   }, [ref, isEnabled, onChangeRef])

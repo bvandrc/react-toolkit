@@ -2,9 +2,6 @@ import { fireEvent, renderHook } from '@testing-library/react'
 
 import { useAfterPress } from '../useAfterPress'
 
-/** Longer than a press with no click is ever held for. */
-const PAST_NO_CLICK_TIMEOUT_MS = 1000
-
 describe('useAfterPress', () => {
   const onRun = vi.fn()
 
@@ -37,27 +34,6 @@ describe('useAfterPress', () => {
     // The task after the click, well short of a press that never clicks.
     vi.advanceTimersByTime(0)
     expect(onRun, 'clicked').toHaveBeenCalledOnce()
-  })
-
-  it('runs as soon as the press is cancelled, as when a touch turns into a scroll', () => {
-    const { result } = renderHook(() => useAfterPress())
-    pressDown()
-
-    result.current.run(onRun)
-    fireEvent.pointerCancel(document.body)
-
-    expect(onRun).toHaveBeenCalledOnce()
-  })
-
-  it('runs a while after a release that never clicks', () => {
-    const { result } = renderHook(() => useAfterPress())
-    pressDown()
-
-    result.current.run(onRun)
-    fireEvent.pointerUp(document.body)
-    vi.advanceTimersByTime(PAST_NO_CLICK_TIMEOUT_MS)
-
-    expect(onRun).toHaveBeenCalledOnce()
   })
 
   it('runs only the latest of several calls made during one press', () => {

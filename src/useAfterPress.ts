@@ -6,25 +6,24 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
-import { useTimer } from './useTimer'
-import { createListeners } from './utils'
-
-/** How long after release a press that never clicks is taken to be over. */
-const NO_CLICK_TIMEOUT_MS = 500
+import { trackPress } from './utils'
 
 /**
  * `run(fn)` calls `fn` straight away, or, while a press is under way anywhere
  * on the page, once that press has finished. `cancel()` drops a call still
- * waiting.
+ * waiting, and `pressTarget()` gives the node the press under way went down
+ * on, or null between presses.
  *
  * For a change that moves things, like closing a toolbar when focus leaves:
  * focus leaves as a press goes down, and anything that moves before its click
- * lands takes the click away from the control that was pressed. A press
- * finishes with the click it ends in, which a tap only sends after the finger
- * lifts; with `pointercancel`, as when a touch turns into a scroll; or half a
- * second after release where no click comes. `run` replaces a call still
- * waiting, and unmount drops it. Both functions keep their identity across
- * renders.
+ * lands takes the click away from the control that was pressed. A press is
+ * over when `trackPress` says it is, which for a touch that turned into a
+ * scroll is once the finger lifts. `run` replaces a call still waiting, and
+ * unmount drops it. The functions keep their identity across renders.
+ *
+ * `pressTarget()` answers what a blur alone can't: whether focus left because
+ * of a press somewhere in particular, such as a toolbar button that doesn't
+ * take focus, where Safari leaves it on nothing mid-click.
  *
  * @example
  * ```tsx
@@ -40,45 +39,40 @@ const NO_CLICK_TIMEOUT_MS = 500
  * ```
  */
 export const useAfterPress = () => {
-  const isPressingRef = useRef(false)
+  const pressRef = useRef<ReturnType<typeof trackPress> | null>(null)
   const waitingRef = useRef<(() => void) | undefined>(undefined)
-  const timer = useTimer()
 
   const cancel = useCallback(() => {
     waitingRef.current = undefined
   }, [])
 
+  const pressTarget = useCallback(() => pressRef.current?.target() ?? null, [])
+
   const run = useCallback((fn: () => void) => {
-    if (isPressingRef.current) waitingRef.current = fn
+    if (pressRef.current?.isPressing()) waitingRef.current = fn
     else fn()
   }, [])
 
   useEffect(() => {
-    const finish = () => {
-      isPressingRef.current = false
-      timer.clear()
-      const waiting = waitingRef.current
+    const press = trackPress(document, {
+      capture: true,
+      onEnd: () => {
+        const waiting = waitingRef.current
+        waitingRef.current = undefined
+        waiting?.()
+      },
+    })
+    pressRef.current = press
+    // Unmounting drops a waiting call along with the listeners.
+    return () => {
+      press.abort()
+      pressRef.current = null
       waitingRef.current = undefined
-      waiting?.()
     }
-    // Capture, so a handler that stops the event on its way down can't hide it.
-    const { listen, abort } = createListeners(document, { capture: true })
-    listen('pointerdown', () => {
-      isPressingRef.current = true
-      timer.clear()
-    })
-    listen('pointerup', () => {
-      if (isPressingRef.current) timer.start(finish, NO_CLICK_TIMEOUT_MS)
-    })
-    listen('pointercancel', finish)
-    // The next task, so the click has reached its target before anything moves.
-    listen('click', () => {
-      if (isPressingRef.current) timer.start(finish, 0)
-    })
-    // Unmounting drops a waiting call along with these, and `timer` clears its
-    // own timeout.
-    return abort
-  }, [timer])
+  }, [])
 
-  return useMemo(() => ({ run, cancel }), [run, cancel])
+  return useMemo(
+    () => ({ run, cancel, pressTarget }),
+    [run, cancel, pressTarget]
+  )
 }

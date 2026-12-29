@@ -206,6 +206,21 @@ describe('useScrollOnFocus', () => {
     expect(scrollParent.scrollTop).toBe(120)
   })
 
+  it('leaves the scroll position alone on a blur made mid-drag, as closing the keyboard by dragging does', () => {
+    mockTouchDevice(true)
+    const { field, scrollParent } = renderFieldInScrollParent({
+      top: 50,
+      height: 100,
+    })
+
+    fireEvent.focus(field)
+    fireEvent.touchStart(document, { touches: [{ clientX: 50, clientY: 300 }] })
+    scrollParent.scrollTop = 120
+    fireEvent.blur(field)
+
+    expect(scrollParent.scrollTop).toBe(120)
+  })
+
   it('puts the field back where a smooth scroll landed it once the keyboard closes', () => {
     mockTouchDevice(true)
     const { field, scrollParent } = renderFieldInScrollParent(

@@ -15,6 +15,11 @@ export default defineConfig({
   // Unbundled, so a consumer's bundler tree-shakes per module rather than
   // through one file.
   unbundle: true,
+  deps: {
+    // Bundled rather than depended on, so a consumer installs nothing more for
+    // a helper or two.
+    onlyBundle: ['ts-extras'],
+  },
   dts: true,
   clean: true,
 })

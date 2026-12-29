@@ -19,27 +19,29 @@ import { vi } from 'vitest'
  * ```
  */
 export const mockResizeObserver = () => {
-  const connected = new Set<() => void>()
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      readonly #callback: () => void
-      constructor(callback: () => void) {
-        this.#callback = callback
-      }
-      observe() {
-        connected.add(this.#callback)
-      }
-      unobserve() {
-        connected.delete(this.#callback)
-      }
-      disconnect() {
-        connected.delete(this.#callback)
-      }
+  const connected = new Set<MockResizeObserver>()
+  class MockResizeObserver implements ResizeObserver {
+    readonly #callback: ResizeObserverCallback
+    constructor(callback: ResizeObserverCallback) {
+      this.#callback = callback
     }
-  )
+    observe() {
+      connected.add(this)
+    }
+    unobserve() {
+      connected.delete(this)
+    }
+    disconnect() {
+      connected.delete(this)
+    }
+    report() {
+      // No entries, which a library destructuring them still reads.
+      this.#callback([], this)
+    }
+  }
+  vi.stubGlobal('ResizeObserver', MockResizeObserver)
   return () =>
     act(() => {
-      for (const callback of connected) callback()
+      for (const observer of connected) observer.report()
     })
 }
